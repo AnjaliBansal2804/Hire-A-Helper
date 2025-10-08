@@ -20,9 +20,10 @@ const Navbar = () => {
           <Link to="/profile">
             <img src="/images/profile.png" className="w-8 h-8 rounded-full" alt="profile" />
           </Link>
+
         </div>
       </div>
-
+        {/*Completed feed page*/ }
       {/*here comes bottom Row navigation links and Search bar addtask button */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between px-4 py-2 border-t border-indigo-100 gap-3">
         {/* Nav Links */}
