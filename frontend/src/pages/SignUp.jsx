@@ -1,15 +1,15 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';  // ✅ Added useNavigate import
+import { Link, useNavigate } from 'react-router-dom';  
 import AuthLayout from '../components/AuthLayout';
 
 const SignUp = () => {
-  const navigate = useNavigate(); // ✅ Step 1: Hook for navigation
+  const navigate = useNavigate(); 
 
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log("User signed up successfully!");
-    navigate('/feed'); // ✅ Redirect to feed page
-  }; // ✅ Added missing closing brace
+    navigate('/feed'); 
+  }; 
 
   return (
     <AuthLayout image="/img1.png">
