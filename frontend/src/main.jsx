@@ -6,6 +6,7 @@ import SignUp from './pages/SignUp.jsx';
 import SignIn from './pages/SignIn.jsx';
 import VerifyOTP from './pages/VerifyOTP.jsx';
 import MyFeed from './pages/myfeed.jsx';
+import MyTasks from './pages/mytasks.jsx' ;
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -17,6 +18,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/signin" element={<SignIn />} />
         <Route path="/verify-otp" element={<VerifyOTP />} />
         <Route path="/feed" element={<MyFeed/>} /> 
+        <Route path= "/mytasks" element={<MyTasks/>} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,
