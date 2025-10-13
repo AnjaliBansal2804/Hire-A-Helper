@@ -1,6 +1,6 @@
 import React from 'react'
 import FeedCard from '../components/FeedCard';
-import Navbar from '../components/navbar';
+import Navbar from '../components/navbar'; // This contains the working button
 
 const tasks = [
   // Example data 
