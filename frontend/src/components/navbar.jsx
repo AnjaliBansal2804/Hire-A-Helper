@@ -32,24 +32,28 @@ const Navbar = () => {
           <NavLink
             to="/feed"
             className={({ isActive }) =>`px-3 py-1 rounded-md font-mono text-xl transition shadow-md ${
-                isActive? 'bg-white text-indigo-700' : 'bg-purple-500/30 hover:bg-white/40 hover:text-indigo-900' }`
+                isActive? 'bg-purple-500 text-white' : 'bg-purple-500/30 hover:bg-gray-100 hover:text-indigo-900' }`
             }
           >
             Feed
           </NavLink>
 
-          <Link
+          <NavLink
             to="/mytasks"
-            className="rounded-md px-3 py-1 shadow-md bg-gray-50 hover:bg-purple-100 transition"
+            className={({ isActive }) =>`px-3 py-1 rounded-md font-mono text-xl transition shadow-md ${
+                isActive? 'bg-purple-500 text-white' : 'bg-purple-500/30 hover:bg-gray-100 hover:text-indigo-900' }`
+            }
           >
             My Tasks
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/requests"
-            className="rounded-md px-3 py-1 shadow-md bg-gray-50 hover:bg-purple-100 transition"
+            className={({ isActive }) =>`px-3 py-1 rounded-md font-mono text-xl transition shadow-md ${
+                isActive? 'bg-blue-100 text-indigo-700' : 'bg-purple-500/30 hover:bg-gray-100 hover:text-indigo-900' }`
+            }
           >
             Requests
-          </Link>
+          </NavLink>
         </div>
         {/* search bar and Add task button */}
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mt-2 md:mt-0 w-full md:w-auto">
