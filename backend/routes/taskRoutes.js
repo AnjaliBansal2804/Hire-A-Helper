@@ -1,8 +1,11 @@
+import express from "express";
 import { Router } from 'express';
 import { protect } from '../middleware/authMiddleware.js';
-import { createTask } from '../controllers/task.controller.js';
+import { createTask, getMyTasks, getFeedTasks } from '../controllers/task.controller.js';
 import { upload } from '../middleware/multer.middleware.js';
-const router = Router();
+const router = express.Router();
 
-router.post('/addtask',upload.single('picture'), protect, createTask);
+router.post('/addtask', protect, upload.single("picture"), createTask);
+router.get('/my', protect, getMyTasks);
+router.get('/feed', protect, getFeedTasks);
 export default router;

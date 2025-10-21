@@ -18,6 +18,7 @@ app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api", taskRoutes);
 
 mongoose
   .connect(process.env.MONGO_URI)
