@@ -11,8 +11,8 @@ const MyTaskCard = ({
     category
 }) => {
   return (
-    <div className='bg-white min-h-[250px] flex flex-row  shadow-md overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-3  border-zinc-500 ' >
-      <img src={image} alt={title} className="object-cover h-full w-72 " />
+    <div className='bg-white min-h-[250px] flex flex-col md:flex-row shadow-2xl overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-2  border-zinc-400 ' >
+      <img src={image} alt={title} className="object-cover h-full md:w-72 " />
       <div className= "p-6 flex-1 flex flex-col "> 
         
          <div className="flex flex-row justify-items-start items-center mt-2 mb-1 gap-3 ">
