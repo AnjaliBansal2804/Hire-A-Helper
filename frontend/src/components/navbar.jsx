@@ -5,7 +5,7 @@ import { FiSearch } from 'react-icons/fi';
 const Navbar = () => {
   return (
     <nav className="bg-white border-1 border-indigo-400 border-b-2 shadow-md rounded-md">
-      {/* this is  Top Row Logo and Icons */}
+      {/* Top Row Logo and Icons */}
       <div className="flex items-center justify-between px-4 py-2">
         <Link to="/feed">
           <img src="/images/logo.png" className="max-w-[160px] h-auto" alt="logo" />
@@ -23,12 +23,12 @@ const Navbar = () => {
 
         </div>
       </div>
-        {/*Completed feed page*/ }
-      {/*here comes bottom Row navigation links and Search bar addtask button */}
+
+      {/* Bottom Row navigation links and Search bar, Add Task button */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between px-4 py-2 border-t border-indigo-100 gap-3">
         {/* Nav Links */}
         <div className="flex flex-col md:flex-row gap-2 md:gap-6 text-gray-700 font-semibold text-lg">
-        
+
           <NavLink
             to="/feed"
             className={({ isActive }) =>`px-3 py-1 rounded-md font-mono text-xl transition shadow-md ${
@@ -55,7 +55,7 @@ const Navbar = () => {
             Requests
           </NavLink>
         </div>
-        {/* search bar and Add task button */}
+        {/* Search bar and Add task button */}
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mt-2 md:mt-0 w-full md:w-auto">
           <div className="relative w-full md:w-64">
             <input
@@ -65,9 +65,15 @@ const Navbar = () => {
             />
             <FiSearch className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
           </div>
-          <button className="bg-purple-600 text-white px-5 py-2 rounded-lg hover:bg-purple-700 transition w-full md:w-auto">
+
+          {/* *** MODIFIED BUTTON TO LINK *** */}
+          <Link
+            to="/addtask"
+            className="text-center bg-purple-600 text-white px-5 py-2 rounded-lg hover:bg-purple-700 transition w-full md:w-auto"
+          >
             + Add New Task
-          </button>
+          </Link>
+
         </div>
       </div>
     </nav>
