@@ -10,6 +10,11 @@ import Profile from './pages/Profile.jsx';
 import MyTasks from './pages/mytasks.jsx' ;
 import AddTask from './pages/AddTask.jsx';
 import './index.css';
+import ForgotPassword from './pages/ForgotPassword.jsx'; 
+import NewPassword from './pages/NewPassword.jsx'; 
+
+
+
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -22,7 +27,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/feed" element={<MyFeed/>} />
         <Route path="/profile" element={<Profile />} />
         <Route path= "/mytasks" element={<MyTasks/>} />
-         <Route path="/addtask" element={<AddTask />} />
+        <Route path="/addtask" element={<AddTask />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/new-password" element={<NewPassword />} />
 
       </Routes>
     </BrowserRouter>
