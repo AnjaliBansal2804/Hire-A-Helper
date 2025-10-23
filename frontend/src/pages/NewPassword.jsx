@@ -4,7 +4,6 @@ import AuthLayout from '../components/AuthLayout';
 
 const NewPassword = () => {
   const navigate = useNavigate();
-  // We use useLocation to potentially grab the email or reset token passed from the previous step (VerifyOTP)
   const location = useLocation();
   const email = location.state?.email || 'your account'; 
 
@@ -16,14 +15,13 @@ const NewPassword = () => {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  // Handle input changes
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setError('');
     setMessage('');
   };
 
-  // Handle form submit to reset the password
+
   const handleSubmit = async e => {
     e.preventDefault();
     setError('');
