@@ -5,12 +5,12 @@ import { sendEmail } from "../utils/email.js";
 import otpGenerator from "otp-generator";
 
 const pendingUsers = {};
+const passwordResetRequests = {};
 
 export const registerUser = async (req, res) => {
   try {
     const { firstName, lastName, phoneNumber, email, password } = req.body;
 
-   
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ message: "User already exists" });
@@ -125,6 +125,150 @@ export const loginUser = async (req, res) => {
         email: user.email,
         phoneNumber: user.phoneNumber,
       },
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res
+        .status(400)
+        .json({ message: "No account found with this email" });
+    }
+
+    if (passwordResetRequests[email]) {
+      return res.status(400).json({
+        message: "Password reset OTP already sent. Please check your email.",
+      });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000);
+
+    passwordResetRequests[email] = {
+      otp,
+      otpExpiry: Date.now() + 10 * 60 * 1000,
+      userId: user._id,
+    };
+
+    const emailSent = await sendEmail(
+      email,
+      "Password Reset OTP - HireHelper",
+      `Hello ${user.firstName},\n\nYour password reset OTP code is: ${otp}\nIt will expire in 10 minutes.\n\nIf you didn't request this, please ignore this email.`
+    );
+
+    if (!emailSent) {
+      delete passwordResetRequests[email];
+      return res.status(500).json({ message: "Failed to send OTP email" });
+    }
+
+    res.status(200).json({
+      message:
+        "Password reset OTP sent to your email. Please check your inbox.",
+      email: email,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const verifyPasswordResetOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+
+    const resetRequest = passwordResetRequests[email];
+    if (!resetRequest) {
+      return res
+        .status(400)
+        .json({ message: "No password reset request found for this email" });
+    }
+
+    if (Date.now() > resetRequest.otpExpiry) {
+      delete passwordResetRequests[email];
+      return res
+        .status(400)
+        .json({ message: "OTP expired. Please request a new password reset." });
+    }
+
+    if (parseInt(otp) !== resetRequest.otp) {
+      return res.status(400).json({ message: "Invalid OTP" });
+    }
+
+    const resetToken = jwt.sign(
+      { email, userId: resetRequest.userId, type: "password_reset" },
+      process.env.JWT_SECRET,
+      { expiresIn: "15m" }
+    );
+
+    passwordResetRequests[email].otpVerified = true;
+    passwordResetRequests[email].resetToken = resetToken;
+
+    res.status(200).json({
+      message: "OTP verified successfully. You can now set your new password.",
+      resetToken: resetToken,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const resetPassword = async (req, res) => {
+  try {
+    const { resetToken, newPassword, confirmPassword } = req.body;
+
+    if (!resetToken || !newPassword || !confirmPassword) {
+      return res.status(400).json({
+        message: "Reset token, new password, and confirm password are required",
+      });
+    }
+
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
+
+    if (newPassword.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 6 characters long" });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(resetToken, process.env.JWT_SECRET);
+    } catch (error) {
+      return res
+        .status(400)
+        .json({ message: "Invalid or expired reset token" });
+    }
+
+    if (decoded.type !== "password_reset") {
+      return res.status(400).json({ message: "Invalid reset token" });
+    }
+
+    const resetRequest = passwordResetRequests[decoded.email];
+    if (!resetRequest || !resetRequest.otpVerified) {
+      return res.status(400).json({
+        message: "Password reset session expired. Please start over.",
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(newPassword, salt);
+
+    await User.findByIdAndUpdate(decoded.userId, {
+      password: hashedPassword,
+    });
+
+    delete passwordResetRequests[decoded.email];
+
+    res.status(200).json({
+      message:
+        "Password reset successful. You can now login with your new password.",
     });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
