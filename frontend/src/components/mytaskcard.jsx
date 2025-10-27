@@ -35,11 +35,8 @@ const MyTaskCard = ({
                <button className="w-full  px-2 py-1 rounded-lg text-white bg-blue-500 transition hover:text-blue-700 hover:border-blue-800 hover:border-1 hover:bg-blue-200 " >Edit</button>
                <button className="w-full  px-2 py-1 rounded-lg text-white bg-red-500 transition  hover:text-red-700 hover:border-red-800 hover:border-1 hover:bg-red-200" >Delete</button>
           </div>
-
       </div>
-      
     </div>
-
   )
 }
 
