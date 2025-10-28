@@ -46,6 +46,7 @@ const Navbar = () => {
           >
             My Tasks
           </NavLink>
+<<<<<<< Updated upstream
           <NavLink
             to="/requests"
             className={({ isActive }) =>`px-3 py-1 rounded-md font-mono text-xl transition shadow-md ${
@@ -56,6 +57,73 @@ const Navbar = () => {
           </NavLink>
         </div>
         {/* Search bar and Add task button */}
+=======
+          
+          
+          <div
+            ref={reqRef}
+            className="relative"
+            onMouseEnter={() => setReqOpen(true)} 
+            onKeyDown={(e) => e.key === 'Escape' && setReqOpen(false)} 
+          >
+            <div className="flex items-center">
+              <NavLink
+                to="/requests"
+                className={({ isActive }) =>
+                  `px-3 py-1 rounded-md font-mono text-xl transition shadow-md flex items-center gap-1 ${
+                    isActive ? 'bg-purple-500 text-white' : 'bg-purple-500/30 hover:bg-gray-100 hover:text-indigo-900'
+                  }`
+                }
+              >
+                Requests
+                <span
+                  onClick={(e) => { e.preventDefault(); setReqOpen(o => !o); }}
+                  className="ml-1 p-1 rounded hover:bg-gray-100"
+                  aria-label="Toggle requests menu"
+                  aria-haspopup="true"
+                  aria-expanded={reqOpen}
+                >
+                  <svg className="w-4 h-4 opacity-80" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.25 8.29a.75.75 0 01-.02-1.08z" clipRule="evenodd" />
+                  </svg>
+                </span>
+              </NavLink>
+            </div>
+            <div className={`absolute left-0 top-full mt-2 z-[9999] min-w-48 ${reqOpen ? 'block' : 'hidden'}`}>
+              <div className="bg-white border border-indigo-100 rounded-md shadow-lg overflow-hidden">
+                <button
+                  type="button"
+                  onMouseDown={() => { navigate('/requests'); setReqOpen(false); }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50"
+                >
+                  All Requests
+                </button>
+                <button
+                  type="button"
+                  onMouseDown={() => { navigate('/requests?status=pending'); setReqOpen(false); }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50"
+                >
+                  Pending
+                </button>
+                <button
+                  type="button"
+                  onMouseDown={() => { navigate('/requests?status=accepted'); setReqOpen(false); }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50"
+                >
+                  Accepted
+                </button>
+                <button
+                  type="button"
+                  onMouseDown={() => { navigate('/requests?status=rejected'); setReqOpen(false); }}
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50"
+                >
+                  Rejected
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+>>>>>>> Stashed changes
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mt-2 md:mt-0 w-full md:w-auto">
           <div className="relative w-full md:w-64">
             <input

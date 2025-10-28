@@ -23,9 +23,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/feed" element={<MyFeed/>} />
         <Route path="/profile" element={<Profile />} />
         <Route path= "/mytasks" element={<MyTasks/>} />
+<<<<<<< Updated upstream
          <Route path="/addtask" element={<AddTask />} />
 
         <Route path="/notifications" element={<Notifications/>} />
+=======
+        <Route path='/requests' element={<Request />} />
+        <Route path='/myrequests' element={<Myrequests />} />
+>>>>>>> Stashed changes
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,
