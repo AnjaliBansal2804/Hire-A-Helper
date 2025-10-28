@@ -5,7 +5,7 @@ import AuthLayout from '../components/AuthLayout';
 const NewPassword = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email || 'your account'; 
+  const email = location.state?.email || 'your account';
 
   const [form, setForm] = useState({
     newPassword: '',
@@ -21,7 +21,6 @@ const NewPassword = () => {
     setMessage('');
   };
 
-
   const handleSubmit = async e => {
     e.preventDefault();
     setError('');
@@ -35,14 +34,12 @@ const NewPassword = () => {
     setLoading(true);
 
     try {
-      
       const res = await fetch('http://localhost:5000/api/users/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-            email: email, 
-            newPassword: form.newPassword,
-            
+        body: JSON.stringify({
+          email: email,
+          newPassword: form.newPassword
         })
       });
 
@@ -51,12 +48,11 @@ const NewPassword = () => {
       if (!res.ok) {
         throw new Error(data.message || 'Password reset failed.');
       }
-      
-      setMessage('Password successfully reset! Redirecting to Sign In...');
-      setTimeout(() => {
-        navigate('/signin'); 
-      }, 2000);
 
+      setMessage('Password successfully reset! Redirecting to Feed...');
+      setTimeout(() => {
+        navigate('/feed');
+      }, 1500);
     } catch (err) {
       setError(err.message || 'An unexpected error occurred during password reset.');
     } finally {
@@ -65,7 +61,7 @@ const NewPassword = () => {
   };
 
   return (
-    <AuthLayout image="/img1.png"> 
+    <AuthLayout image="/img1.png">
       <h2 className="text-2xl md:text-3xl font-bold mb-6 text-center text-purple-900 font-heading">
         New Password
       </h2>
@@ -75,7 +71,9 @@ const NewPassword = () => {
 
       <form className="space-y-6 py-10" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">Enter New Password</label>
+          <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
+            Enter New Password
+          </label>
           <input
             id="newPassword"
             type="password"
@@ -84,12 +82,15 @@ const NewPassword = () => {
             value={form.newPassword}
             onChange={handleChange}
             required
-            className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50"
+            className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md 
+                       focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50"
           />
         </div>
-        
+
         <div>
-          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">Re Enter New Password</label>
+          <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+            Re Enter New Password
+          </label>
           <input
             id="confirmPassword"
             type="password"
@@ -98,7 +99,8 @@ const NewPassword = () => {
             value={form.confirmPassword}
             onChange={handleChange}
             required
-            className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50"
+            className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md 
+                       focus:border-purple-500 focus:ring focus:ring-purple-500 focus:ring-opacity-50"
           />
         </div>
 
@@ -107,13 +109,14 @@ const NewPassword = () => {
 
         <button
           type="submit"
-          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 transition duration-150 ease-in-out font-medium mt-4"
+          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 
+                     transition duration-150 ease-in-out font-medium mt-4"
           disabled={loading}
         >
           {loading ? 'Confirming...' : 'Confirm'}
         </button>
       </form>
-      
+
       <div className="mt-6 text-center">
         <Link to="/signin" className="text-sm text-purple-600 hover:underline font-medium">
           Cancel and Return to Sign In

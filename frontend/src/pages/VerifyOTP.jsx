@@ -1,27 +1,39 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 
 const VerifyOTP = () => {
   const navigate = useNavigate();
-  
-  const [email] = useState(localStorage.getItem('signupEmail') || '');
+  const location = useLocation();
+  const email = location.state?.email || localStorage.getItem('signupEmail') || '';
+  const alreadySent = location.state?.alreadySent || false;
+
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(60);
+  const [infoMessage, setInfoMessage] = useState('');
+
+  useEffect(() => {
+    if (alreadySent) {
+      setInfoMessage('OTP already sent recently. Please check your email.');
+    }
+
+    let timer;
+    if (resendCooldown > 0) {
+      timer = setInterval(() => setResendCooldown(prev => prev - 1), 1000);
+    }
+    return () => clearInterval(timer);
+  }, [alreadySent, resendCooldown]);
 
   const handleOtpChange = (idx, value) => {
-    if (!/^[0-9]{0,1}$/.test(value)) return; 
+    if (!/^[0-9]{0,1}$/.test(value)) return;
     const newOtp = [...otp];
     newOtp[idx] = value;
     setOtp(newOtp);
-   
-    if (value && idx < 5) {
-      document.getElementById(`otp-${idx + 1}`).focus();
-    } else if (!value && idx > 0) {
-      document.getElementById(`otp-${idx - 1}`).focus();
-    }
+    if (value && idx < 5) document.getElementById(`otp-${idx + 1}`).focus();
+    else if (!value && idx > 0) document.getElementById(`otp-${idx - 1}`).focus();
   };
 
   const handleSubmit = async e => {
@@ -29,7 +41,7 @@ const VerifyOTP = () => {
     setError('');
     setSuccess('');
     const code = otp.join('');
-    if (code.length !== 6 || !/^[0-9]+$/.test(code)) {
+    if (code.length !== 6) {
       setError('Please enter a valid 6-digit OTP');
       return;
     }
@@ -43,13 +55,31 @@ const VerifyOTP = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'OTP verification failed');
       setSuccess('OTP verified! You can now sign in.');
-      
       localStorage.removeItem('signupEmail');
-      setTimeout(() => navigate('/signin'), 1200); 
+      setTimeout(() => navigate('/signin'), 1200);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (resendCooldown > 0) return;
+    setError('');
+    setSuccess('');
+    try {
+      const res = await fetch('http://localhost:5000/api/users/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to resend OTP');
+      setSuccess('New OTP sent successfully!');
+      setResendCooldown(60);
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -63,6 +93,7 @@ const VerifyOTP = () => {
           <span className="bg-purple-100 rounded px-1">{email}</span>
         )}</span>
       </p>
+      {infoMessage && <div className="text-blue-600 text-sm text-center mb-2">{infoMessage}</div>}
       <form className="space-y-6 py-10" onSubmit={handleSubmit}>
         <div className="flex justify-center space-x-2">
           {otp.map((d, idx) => (
@@ -89,10 +120,15 @@ const VerifyOTP = () => {
       </form>
       <div className="mt-4 text-center">
         <span className="text-sm text-gray-600">Didn't receive OTP? </span>
-        
-        <Link to="#" className="text-purple-600 hover:underline font-medium">
-          Resend
-        </Link>
+        <button
+          onClick={handleResend}
+          disabled={resendCooldown > 0}
+          className={`text-purple-600 hover:underline font-medium ${
+            resendCooldown > 0 ? 'cursor-not-allowed opacity-50' : ''
+          }`}
+        >
+          {resendCooldown > 0 ? `Resend OTP (${resendCooldown}s)` : 'Resend OTP'}
+        </button>
       </div>
     </AuthLayout>
   );
