@@ -134,7 +134,7 @@ export default function MyTasks() {
       <div className='bg-indigo-100 min-h-screen min-w-full md:min-w-full p-2'>
          {<Navbar />}
          <h2 className='mb-2 mt-2 text-3xl font-bold text-gray-700 px-4'>My Tasks</h2>
-         <div className='grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 lg: gap-6 max-h-[440px]  bg-violet-200 p-5 rounded-2xl overflow-y-scroll  overflow-x-hidden border-1 border-violet-300'>
+         <div className='grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 lg: gap-6 lg:max-h-[440px] sm:max-h-[650px]  bg-violet-200 p-5 rounded-2xl overflow-y-scroll  overflow-x-hidden border-1 border-violet-300'>
             {
                tasks.map((task, idx) => (
                   <MyTaskCard key={idx} {...task} />
