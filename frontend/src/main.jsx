@@ -8,6 +8,7 @@ import VerifyOTP from './pages/VerifyOTP.jsx';
 import MyFeed from './pages/myfeed.jsx';
 import Profile from './pages/Profile.jsx';
 import MyTasks from './pages/mytasks.jsx' ;
+import AddTask from './pages/AddTask.jsx';
 import Notifications from './pages/notifications.jsx'
 import './index.css';
 
@@ -22,6 +23,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/feed" element={<MyFeed/>} />
         <Route path="/profile" element={<Profile />} />
         <Route path= "/mytasks" element={<MyTasks/>} />
+         <Route path="/addtask" element={<AddTask />} />
+
         <Route path="/notifications" element={<Notifications/>} />
       </Routes>
     </BrowserRouter>
