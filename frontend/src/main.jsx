@@ -9,6 +9,7 @@ import MyFeed from './pages/myfeed.jsx';
 import Profile from './pages/Profile.jsx';
 import MyTasks from './pages/mytasks.jsx' ;
 import AddTask from './pages/AddTask.jsx';
+import Notifications from './pages/notifications.jsx'
 import './index.css';
 import ForgotPassword from './pages/ForgotPassword.jsx'; 
 import NewPassword from './pages/NewPassword.jsx'; 
@@ -31,6 +32,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/new-password" element={<NewPassword />} />
 
+        <Route path="/notifications" element={<Notifications/>} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

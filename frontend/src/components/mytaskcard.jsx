@@ -11,8 +11,8 @@ const MyTaskCard = ({
     category
 }) => {
   return (
-    <div className='bg-white min-h-[250px] flex flex-row  shadow-md overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-3  border-zinc-500 ' >
-      <img src={image} alt={title} className="object-cover h-full w-72 " />
+    <div className='bg-white min-h-[250px] flex flex-col md:flex-row shadow-2xl overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-2  border-zinc-400 ' >
+      <img src={image} alt={title} className="object-cover h-full md:w-72 " />
       <div className= "p-6 flex-1 flex flex-col "> 
         
          <div className="flex flex-row justify-items-start items-center mt-2 mb-1 gap-3 ">
@@ -35,11 +35,8 @@ const MyTaskCard = ({
                <button className="w-full  px-2 py-1 rounded-lg text-white bg-blue-500 transition hover:text-blue-700 hover:border-blue-800 hover:border-1 hover:bg-blue-200 " >Edit</button>
                <button className="w-full  px-2 py-1 rounded-lg text-white bg-red-500 transition  hover:text-red-700 hover:border-red-800 hover:border-1 hover:bg-red-200" >Delete</button>
           </div>
-
       </div>
-      
     </div>
-
   )
 }
 

@@ -4,7 +4,8 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import userRoutes from "./routes/userRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
-
+import requestRoutes from "./routes/requestRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 dotenv.config();
 const app = express();
@@ -14,9 +15,10 @@ app.use(express.json());
 
 // routes
 app.use("/api/users", userRoutes);
-app.use('/api/tasks', taskRoutes);
-app.use('/api', taskRoutes);
-
+app.use("/api/tasks", taskRoutes);
+app.use("/api/requests", requestRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api", taskRoutes);
 
 mongoose
   .connect(process.env.MONGO_URI)
