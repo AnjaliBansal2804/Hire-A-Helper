@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 
 const NewPassword = () => {
@@ -49,9 +49,9 @@ const NewPassword = () => {
         throw new Error(data.message || 'Password reset failed.');
       }
 
-      setMessage('Password successfully reset! Redirecting to Feed...');
+      setMessage('Password successfully reset! Redirecting to Sign In...');
       setTimeout(() => {
-        navigate('/feed');
+        navigate('/signin');
       }, 1500);
     } catch (err) {
       setError(err.message || 'An unexpected error occurred during password reset.');
@@ -110,21 +110,15 @@ const NewPassword = () => {
         <button
           type="submit"
           className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 
-                     transition duration-150 ease-in-out font-medium mt-4"
+                     transition duration-150 ease-in-out font-medium mt-4 cursor-pointer 
+                     disabled:bg-purple-400 disabled:cursor-not-allowed"
           disabled={loading}
         >
           {loading ? 'Confirming...' : 'Confirm'}
         </button>
       </form>
-
-      <div className="mt-6 text-center">
-        <Link to="/signin" className="text-sm text-purple-600 hover:underline font-medium">
-          Cancel and Return to Sign In
-        </Link>
-      </div>
     </AuthLayout>
   );
 };
-
 
 export default NewPassword;

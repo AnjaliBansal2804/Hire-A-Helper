@@ -89,9 +89,10 @@ const VerifyOTP = () => {
         Verify OTP
       </h2>
       <p className="text-sm text-gray-600 mb-6 text-center">
-        Enter code sent to <span className="font-semibold">{email && (
-          <span className="bg-purple-100 rounded px-1">{email}</span>
-        )}</span>
+        Enter code sent to{' '}
+        <span className="font-semibold">
+          {email && <span className="bg-purple-100 rounded px-1">{email}</span>}
+        </span>
       </p>
       {infoMessage && <div className="text-blue-600 text-sm text-center mb-2">{infoMessage}</div>}
       <form className="space-y-6 py-10" onSubmit={handleSubmit}>
@@ -110,21 +111,23 @@ const VerifyOTP = () => {
         </div>
         {error && <div className="text-red-600 text-sm text-center">{error}</div>}
         {success && <div className="text-green-600 text-sm text-center">{success}</div>}
+
         <button
           type="submit"
-          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700"
+          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 transition duration-150 ease-in-out cursor-pointer disabled:bg-purple-400 disabled:cursor-not-allowed"
           disabled={loading}
         >
           {loading ? 'Verifying...' : 'Verify and Proceed'}
         </button>
       </form>
+
       <div className="mt-4 text-center">
         <span className="text-sm text-gray-600">Didn't receive OTP? </span>
         <button
           onClick={handleResend}
           disabled={resendCooldown > 0}
           className={`text-purple-600 hover:underline font-medium ${
-            resendCooldown > 0 ? 'cursor-not-allowed opacity-50' : ''
+            resendCooldown > 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
           }`}
         >
           {resendCooldown > 0 ? `Resend OTP (${resendCooldown}s)` : 'Resend OTP'}

@@ -101,20 +101,19 @@ const ForgotPassword = () => {
           />
         </div>
         
-        <p className="text-xs text-center text-gray-500 mt-2">
-          Send OTP to this Email
-        </p>
+       
 
         {error && <div className="text-red-600 text-sm text-center">{error}</div>}
         {message && <div className="text-green-600 text-sm text-center">{message}</div>}
 
-        <button
-          type="submit"
-          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 transition duration-150 ease-in-out font-medium mt-4 disabled:bg-purple-400 disabled:cursor-not-allowed"
-          disabled={isButtonDisabled}
-        >
-          {getButtonText()}
-        </button>
+<button
+  type="submit"
+  className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 transition duration-150 ease-in-out font-medium mt-4 disabled:bg-purple-400 disabled:cursor-not-allowed cursor-pointer"
+  disabled={isButtonDisabled}
+>
+  {getButtonText()}
+</button>
+
       </form>
       
       <div className="mt-6 text-center">
