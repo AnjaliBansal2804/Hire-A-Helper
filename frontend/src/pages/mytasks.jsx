@@ -28,7 +28,7 @@ export default function MyTasks() {
         }
 
         const data = await response.json();
-        setTasks(data.tasks || []); // adjust key if backend sends differently
+        setTasks(data.tasks || []); 
       } catch (err) {
         setError(err.message);
       } finally {

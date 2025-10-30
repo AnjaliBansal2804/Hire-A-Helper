@@ -29,7 +29,7 @@ export default function MyFeed() {
 
         const data = await response.json();
         setFeed(data.tasks || data.feed || []);
-        // adjust if backend response uses another key
+        
       } catch (err) {
         setError(err.message);
       } finally {
