@@ -17,6 +17,12 @@ export default function MyTasks() {
           },
         });
 
+         if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/signin";
+          return;
+        }
+
         if (!response.ok) {
           throw new Error('Failed to fetch tasks');
         }
