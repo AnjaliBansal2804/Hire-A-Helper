@@ -1,9 +1,22 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
+import Swal from 'sweetalert2';
 
 const SignUp = () => {
   const navigate = useNavigate();
+
+  const toast = (icon, title) => {
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon,
+        title,
+        showConfirmButton: false,
+        timer: 2000,
+        timerProgressBar: true,
+      });
+    };
 
   // State for the form fields
   const [form, setForm] = useState({
@@ -35,10 +48,15 @@ const SignUp = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Registration failed');
       // Store email for OTP step
+      toast("error", "Registration Failed")
       localStorage.setItem('signupEmail', form.email);
+      toast("success", "Registration Successfull")
       navigate('/verify-otp');
+      toast("Warning", "Verify Otp")
     } catch (err) {
       setError(err.message);
+      toast("error", `${err.message}`)
+
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
+import Swal from 'sweetalert2';
 
 const SignIn = () => {
   const navigate = useNavigate();
@@ -10,6 +11,18 @@ const SignIn = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+const toast = (icon, title) => {
+    Swal.fire({
+      toast: true,
+      position: "top-end",
+      icon,
+      title,
+      showConfirmButton: false,
+      timer: 2000,
+      timerProgressBar: true,
+    });
+  };
 
   // Handle input changes
   const handleChange = e => {
@@ -30,12 +43,12 @@ const SignIn = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
       
-      // Using localStorage/sessionStorage as requested by original code
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
-      
+      toast("success", "Successfull")
       navigate('/feed');
     } catch (err) {
+      toast("error", "Something Went Wrong.")
       setError(err.message || 'An unexpected error occurred.');
     } finally {
       setLoading(false);
