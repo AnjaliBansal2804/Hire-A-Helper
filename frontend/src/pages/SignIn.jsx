@@ -29,12 +29,14 @@ const SignIn = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
-      // Save the JWT and user info
+      
+      // Using localStorage/sessionStorage as requested by original code
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+      
       navigate('/feed');
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'An unexpected error occurred.');
     } finally {
       setLoading(false);
     }
@@ -68,7 +70,7 @@ const SignIn = () => {
             className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md"
           />
           <Link
-            to="/verify-otp"
+            to="/forgot-password" // <-- Corrected Link
             className="text-xs text-purple-600 hover:underline mt-1 block text-right"
           >
             Forgot password?
@@ -77,7 +79,7 @@ const SignIn = () => {
         {error && <div className="text-red-600 text-sm">{error}</div>}
         <button
           type="submit"
-          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700"
+          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 transition duration-150 ease-in-out"
           disabled={loading}
         >
           {loading ? 'Signing in...' : 'Sign In'}

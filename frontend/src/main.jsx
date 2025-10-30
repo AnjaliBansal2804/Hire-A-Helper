@@ -13,6 +13,11 @@ import Notifications from './pages/notifications.jsx';
 import Request from './pages/requests.jsx';
 import Myrequests from './pages/Myrequest.jsx';
 import './index.css';
+import ForgotPassword from './pages/ForgotPassword.jsx'; 
+import NewPassword from './pages/NewPassword.jsx'; 
+
+
+
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -24,8 +29,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/verify-otp" element={<VerifyOTP />} />
         <Route path="/feed" element={<MyFeed/>} />
         <Route path="/profile" element={<Profile />} />
-        <Route path="/mytasks" element={<MyTasks/>} />
-        <Route path="/addtask" element={<AddTask />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/new-password" element={<NewPassword />} />
+        <Route path= "/mytasks" element={<MyTasks/>} />
+         <Route path="/addtask" element={<AddTask />} />
+
         <Route path="/notifications" element={<Notifications/>} />
         <Route path="/requests" element={<Request />} />
         <Route path="/myrequests" element={<Myrequests />} />
