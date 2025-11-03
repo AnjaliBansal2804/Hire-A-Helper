@@ -18,7 +18,6 @@ const SignUp = () => {
       });
     };
 
-  // State for the form fields
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -29,12 +28,10 @@ const SignUp = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Handle form changes
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // Handle submit
   const handleSubmit = async e => {
     e.preventDefault();
     setError('');
@@ -47,11 +44,15 @@ const SignUp = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Registration failed');
-      // Store email for OTP step
+      localStorage.setItem('pendingOtpEmail', form.email);
+      localStorage.setItem('otpFlow', 'signup');
+      localStorage.removeItem('passwordResetToken');
       toast("error", "Registration Failed")
       localStorage.setItem('signupEmail', form.email);
       toast("success", "Registration Successfull")
-      navigate('/verify-otp');
+      navigate('/verify-otp', {
+        state: { email: form.email, flow: 'signup', alreadySent: false },
+      });
       toast("Warning", "Verify Otp")
     } catch (err) {
       setError(err.message);

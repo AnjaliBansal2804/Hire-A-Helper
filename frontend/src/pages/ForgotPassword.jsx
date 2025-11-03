@@ -40,7 +40,9 @@ const ForgotPassword = () => {
 
       if (otpData[email] && now - otpData[email].timestamp < 10 * 60 * 1000) {
         setMessage('OTP already sent recently. Redirecting to verification...');
-        navigate('/verify-otp', { state: { email, alreadySent: true } });
+        localStorage.setItem('pendingOtpEmail', email);
+        localStorage.setItem('otpFlow', 'passwordReset');
+        navigate('/verify-otp', { state: { email, alreadySent: true, flow: 'passwordReset' } });
         return;
       }
 
@@ -57,10 +59,12 @@ const ForgotPassword = () => {
       const updatedOtpMeta = { ...otpData, [email]: { timestamp: now } };
       localStorage.setItem('otpMeta', JSON.stringify(updatedOtpMeta));
 
-      localStorage.setItem('signupEmail', email);
+      localStorage.setItem('pendingOtpEmail', email);
+      localStorage.setItem('otpFlow', 'passwordReset');
+      localStorage.removeItem('passwordResetToken');
       setResendTimer(60);
       setMessage('OTP sent successfully! Check your email and verify the code.');
-      navigate('/verify-otp', { state: { email, alreadySent: false } });
+      navigate('/verify-otp', { state: { email, alreadySent: false, flow: 'passwordReset' } });
     } catch (err) {
       setError(err.message || 'An unexpected error occurred. Please try again.');
     } finally {
