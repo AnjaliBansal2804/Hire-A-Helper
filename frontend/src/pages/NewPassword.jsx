@@ -1,11 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 
 const NewPassword = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email || 'your account';
+  const stateEmail = location.state?.email;
+  const stateResetToken = location.state?.resetToken;
+  const email = stateEmail || localStorage.getItem('pendingOtpEmail') || 'your account';
+  const resetToken = stateResetToken || localStorage.getItem('passwordResetToken') || '';
 
   const [form, setForm] = useState({
     newPassword: '',
@@ -14,6 +17,15 @@ const NewPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (stateResetToken) {
+      localStorage.setItem('passwordResetToken', stateResetToken);
+    }
+    if (stateEmail) {
+      localStorage.setItem('pendingOtpEmail', stateEmail);
+    }
+  }, [stateEmail, stateResetToken]);
 
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -25,6 +37,11 @@ const NewPassword = () => {
     e.preventDefault();
     setError('');
     setMessage('');
+
+    if (!resetToken) {
+      setError('Reset token missing. Please restart the password reset process.');
+      return;
+    }
 
     if (form.newPassword !== form.confirmPassword) {
       setError('Passwords do not match.');
@@ -38,8 +55,9 @@ const NewPassword = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: email,
-          newPassword: form.newPassword
+          resetToken,
+          newPassword: form.newPassword,
+          confirmPassword: form.confirmPassword
         })
       });
 
@@ -50,6 +68,9 @@ const NewPassword = () => {
       }
 
       setMessage('Password successfully reset! Redirecting to Sign In...');
+      localStorage.removeItem('passwordResetToken');
+      localStorage.removeItem('pendingOtpEmail');
+      localStorage.removeItem('otpFlow');
       setTimeout(() => {
         navigate('/signin');
       }, 1500);

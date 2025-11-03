@@ -5,14 +5,22 @@ import AuthLayout from '../components/AuthLayout';
 const VerifyOTP = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const email = location.state?.email || localStorage.getItem('signupEmail') || '';
+  const navigationFlow = location.state?.flow;
+  const storedFlow = localStorage.getItem('otpFlow');
+  const flow = navigationFlow || storedFlow || 'signup';
+  const isPasswordReset = flow === 'passwordReset';
+  const email =
+    location.state?.email ||
+    localStorage.getItem('pendingOtpEmail') ||
+    localStorage.getItem('signupEmail') ||
+    '';
   const alreadySent = location.state?.alreadySent || false;
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [resendCooldown, setResendCooldown] = useState(60);
+  const [resendCooldown, setResendCooldown] = useState(alreadySent ? 60 : 0);
   const [infoMessage, setInfoMessage] = useState('');
 
   useEffect(() => {
@@ -20,12 +28,20 @@ const VerifyOTP = () => {
       setInfoMessage('OTP already sent recently. Please check your email.');
     }
 
+    if (email) {
+      localStorage.setItem('pendingOtpEmail', email);
+    }
+
+    if (flow) {
+      localStorage.setItem('otpFlow', flow);
+    }
+
     let timer;
     if (resendCooldown > 0) {
       timer = setInterval(() => setResendCooldown(prev => prev - 1), 1000);
     }
     return () => clearInterval(timer);
-  }, [alreadySent, resendCooldown]);
+  }, [alreadySent, email, flow, resendCooldown]);
 
   const handleOtpChange = (idx, value) => {
     if (!/^[0-9]{0,1}$/.test(value)) return;
@@ -40,6 +56,10 @@ const VerifyOTP = () => {
     e.preventDefault();
     setError('');
     setSuccess('');
+    if (!email) {
+      setError('Missing email context for OTP verification. Please restart the process.');
+      return;
+    }
     const code = otp.join('');
     if (code.length !== 6) {
       setError('Please enter a valid 6-digit OTP');
@@ -47,16 +67,36 @@ const VerifyOTP = () => {
     }
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:5000/api/users/verify-otp', {
+      const endpoint = isPasswordReset
+        ? 'http://localhost:5000/api/users/verify-password-reset-otp'
+        : 'http://localhost:5000/api/users/verify-otp';
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, otp: code })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'OTP verification failed');
-      setSuccess('OTP verified! You can now sign in.');
-      localStorage.removeItem('signupEmail');
-      setTimeout(() => navigate('/signin'), 1200);
+      if (isPasswordReset) {
+        if (!data.resetToken) {
+          throw new Error('Reset token not received. Please request a new OTP.');
+        }
+        localStorage.setItem('passwordResetToken', data.resetToken);
+        localStorage.setItem('pendingOtpEmail', email);
+        setSuccess('OTP verified! You can set your new password now.');
+        setTimeout(() => {
+          navigate('/new-password', {
+            state: { email, resetToken: data.resetToken },
+          });
+        }, 800);
+      } else {
+        setSuccess('OTP verified! You can now sign in.');
+        localStorage.removeItem('pendingOtpEmail');
+        localStorage.removeItem('otpFlow');
+        localStorage.removeItem('passwordResetToken');
+        localStorage.removeItem('signupEmail');
+        setTimeout(() => navigate('/signin'), 1200);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -68,6 +108,14 @@ const VerifyOTP = () => {
     if (resendCooldown > 0) return;
     setError('');
     setSuccess('');
+    if (!email) {
+      setError('Missing email context for OTP resend. Please restart the process.');
+      return;
+    }
+    if (!isPasswordReset) {
+      setInfoMessage('If your OTP expired, please restart the signup process to receive a new one.');
+      return;
+    }
     try {
       const res = await fetch('http://localhost:5000/api/users/forgot-password', {
         method: 'POST',
@@ -125,12 +173,18 @@ const VerifyOTP = () => {
         <span className="text-sm text-gray-600">Didn't receive OTP? </span>
         <button
           onClick={handleResend}
-          disabled={resendCooldown > 0}
+          disabled={resendCooldown > 0 || (!isPasswordReset && infoMessage)}
           className={`text-purple-600 hover:underline font-medium ${
-            resendCooldown > 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+            resendCooldown > 0 || (!isPasswordReset && infoMessage)
+              ? 'cursor-not-allowed opacity-50'
+              : 'cursor-pointer'
           }`}
         >
-          {resendCooldown > 0 ? `Resend OTP (${resendCooldown}s)` : 'Resend OTP'}
+          {resendCooldown > 0
+            ? `Resend OTP (${resendCooldown}s)`
+            : isPasswordReset
+            ? 'Resend OTP'
+            : 'Request New OTP'}
         </button>
       </div>
     </AuthLayout>
