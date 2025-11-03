@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import Navbar from '../components/navbar';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 export default function AddTask() {
   const navigate = useNavigate();
-  
+
   const [taskData, setTaskData] = useState({
     title: '',
     description: '',
@@ -20,45 +21,66 @@ export default function AddTask() {
     startMinute: '',
     endHour: '',
     endMinute: '',
-    image: null
+    image: null,
   });
+
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    const newValue = files ? files[0] : value;
     setTaskData({
       ...taskData,
-      [name]: newValue
+      [name]: files ? files[0] : value,
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const submittedData = {
-      ...taskData,
-      startTime:
-        taskData.startHour && taskData.startMinute
-          ? `${taskData.startHour}:${taskData.startMinute}`
-          : '',
-      endTime:
-        taskData.endHour && taskData.endMinute
-          ? `${taskData.endHour}:${taskData.endMinute}`
-          : ''
-    };
-    delete submittedData.startHour;
-    delete submittedData.startMinute;
-    delete submittedData.endHour;
-    delete submittedData.endMinute;
 
-    console.log('Task added successfully:', submittedData);
-    alert('Task added successfully!');
+    // Construct form data
+    const formData = new FormData();
+    Object.entries(taskData).forEach(([key, value]) => {
+      if (value) formData.append(key, value);
+    });
 
-    navigate('/feed'); 
+    formData.append('startTime', `${taskData.startDate} ${taskData.startHour}:${taskData.startMinute}`);
+    formData.append('endTime', `${taskData.endDate} ${taskData.endHour}:${taskData.endMinute}`);
+    if (taskData.image) formData.append('picture', taskData.image);
+
+    try {
+      setLoading(true);
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('You must be logged in to add a task.');
+        return;
+      }
+
+      const response = await axios.post(
+        'http://localhost:5000/api/tasks/addtask',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log('Task added successfully:', response.data);
+      alert('✅ Task added successfully!');
+      navigate('/feed');
+    } catch (error) {
+      console.error('Error adding task:', error.response?.data || error.message);
+      alert(`❌ Failed to add task: ${error.response?.data?.message || error.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputStyle =
-    "w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-sm";
-  const labelStyle = "block text-sm font-bold text-gray-800 mb-1";
+    'w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-sm';
+  const labelStyle = 'block text-sm font-bold text-gray-800 mb-1';
   const requiredStar = <span className="text-red-500">*</span>;
 
   return (
@@ -285,12 +307,17 @@ export default function AddTask() {
         <div className="text-center mt-8">
           <button
             type="submit"
-            className="bg-green-400 hover:bg-green-500 text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150"
+            disabled={loading}
+            className={`${
+              loading ? 'bg-gray-400' : 'bg-green-400 hover:bg-green-500'
+            } text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150`}
           >
-            Add Task
+            {loading ? 'Adding...' : 'Add Task'}
           </button>
         </div>
       </form>
     </div>
   );
 }
+
+

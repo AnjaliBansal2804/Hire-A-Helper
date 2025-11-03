@@ -2,13 +2,16 @@ import React from 'react'
 
 
 const MyTaskCard = ({
+    id,
     image,
     title,
     status,
     description,
     location,
     date,
-    category
+    category, 
+    onEdit,
+    onDelete
 }) => {
   return (
     <div className='bg-white min-h-[250px] flex flex-col md:flex-row shadow-2xl overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-2  border-zinc-400 ' >
@@ -32,8 +35,8 @@ const MyTaskCard = ({
           </div>
           
           <div className='mt-2 flex flex-row gap-3 '>
-               <button className="w-full  px-2 py-1 rounded-lg text-white bg-blue-500 transition hover:text-blue-700 hover:border-blue-800 hover:border-1 hover:bg-blue-200 " >Edit</button>
-               <button className="w-full  px-2 py-1 rounded-lg text-white bg-red-500 transition  hover:text-red-700 hover:border-red-800 hover:border-1 hover:bg-red-200" >Delete</button>
+               <button className="w-full  px-2 py-1 rounded-lg text-white bg-blue-500 transition hover:text-blue-700 hover:border-blue-800 hover:border-1 hover:bg-blue-200 " onClick={() => onEdit(id)} >Edit</button>
+               <button className="w-full  px-2 py-1 rounded-lg text-white bg-red-500 transition  hover:text-red-700 hover:border-red-800 hover:border-1 hover:bg-red-200" onClick={() => onDelete(id)} >Delete</button>
           </div>
       </div>
     </div>
