@@ -17,12 +17,18 @@ export default function MyTasks() {
           },
         });
 
+         if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/signin";
+          return;
+        }
+
         if (!response.ok) {
           throw new Error('Failed to fetch tasks');
         }
 
         const data = await response.json();
-        setTasks(data.tasks || []); // adjust key if backend sends differently
+        setTasks(data.tasks || []); 
       } catch (err) {
         setError(err.message);
       } finally {
