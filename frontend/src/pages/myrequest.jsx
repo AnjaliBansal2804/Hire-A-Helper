@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import Navbar from '../components/navbar';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { FaUserCircle } from 'react-icons/fa';
+import RequestCard from '../components/RequestCard';
+import { useSearchParams, Link } from 'react-router-dom';
 
-// Demo data (replace with API data later)
+// Demo data 
 const initialMyTasks = [
   { id: 101, title: 'Landing Page Design', workerName: 'Alice Johnson', role: 'UI/UX Designer', status: 'pending', description: 'Design a clean landing page for product X.', workerId: 'u1' },
   { id: 102, title: 'API Integration', workerName: 'Bob Smih', role: 'Backend Developer', status: 'accepted', description: 'Integrate payment API with the backend.', workerId: 'u2' },
@@ -12,11 +12,16 @@ const initialMyTasks = [
 ];
 
 const Myrequests = () => {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [tasks] = useState(initialMyTasks);
+  const [tasks, setTasks] = useState(initialMyTasks);
 
-  // Read ?status=pending|accepted|rejected (default: all)
+  const setStatus = (id, status) =>
+    setTasks(prev => prev.map(t => (t.id === id ? { ...t, status } : t)));
+
+  const handleAccept = (id) => setStatus(id, 'accepted');
+  const handleReject = (id) => setStatus(id, 'rejected');
+  const handlePending = (id) => setStatus(id, 'pending');
+
   const statusFilter = (searchParams.get('status') || '').toLowerCase();
   const visibleTasks = useMemo(() => {
     return ['pending', 'accepted', 'rejected'].includes(statusFilter)
@@ -24,17 +29,11 @@ const Myrequests = () => {
       : tasks;
   }, [tasks, statusFilter]);
 
-  // Navigate to your chat/messages route (adjust path as needed)
-  const handleContact = (workerId) => {
-    navigate(`/messages?to=${workerId}`);
-  };
-
   return (
     <div className="bg-indigo-100 min-h-screen min-w-full p-2">
       <Navbar />
 
-      <div className="max-w-4xl mx-auto mt-4 md:mt-6">
-        {/* Header + switch button */}
+      <div className="max-w-6xl mx-auto mt-4 md:mt-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold text-gray-800">My Requests</h1>
           <Link
@@ -45,7 +44,6 @@ const Myrequests = () => {
           </Link>
         </div>
 
-        {/* Optional filter pills */}
         <div className="flex gap-2 mb-4">
           <Link
             to="/myrequests"
@@ -82,42 +80,24 @@ const Myrequests = () => {
         </div>
 
         {visibleTasks.length > 0 ? (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {visibleTasks.map(task => (
-              <div
+              <RequestCard
                 key={task.id}
-                className="bg-white p-6 rounded-lg shadow-md border border-gray-200 transition-shadow hover:shadow-lg"
-              >
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-full border border-gray-200 bg-indigo-50 flex items-center justify-center">
-                      <FaUserCircle className="w-8 h-8 text-indigo-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-semibold text-gray-900">{task.title}</h2>
-                      <p className="text-sm text-indigo-600 font-medium">{task.workerName} • {task.role}</p>
-                      <p className="text-gray-600 mt-1">{task.description}</p>
-                      <span
-                        className={`inline-block mt-2 px-2 py-0.5 text-xs rounded-full border
-                          ${task.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : ''}
-                          ${task.status === 'accepted' ? 'bg-green-100 text-green-800 border-green-200' : ''}
-                          ${task.status === 'rejected' ? 'bg-red-100 text-red-800 border-red-200' : ''}`}
-                      >
-                        {task.status.charAt(0).toUpperCase() + task.status.slice(1)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-3 mt-4 sm:mt-0">
-                    <button
-                      type="button"
-                      onClick={() => handleContact(task.workerId)}
-                      className="px-4 py-2 text-sm font-medium text-blue-700 bg-white border border-blue-500 rounded-md hover:bg-blue-50"
-                    >
-                      Contact Worker
-                    </button>
-                  </div>
-                </div>
-              </div>
+                username={task.workerName}
+                title={task.title}
+                role={task.role}
+                status={task.status}
+                description={task.description}
+                location={task.location}
+                date={task.date}
+                category={task.category}
+                onAccept={() => handleAccept(task.id)}
+                onReject={() => handleReject(task.id)}
+                onMarkPending={() => handlePending(task.id)}
+                userId={task.workerId}
+                showActions={false}
+              />
             ))}
           </div>
         ) : (
