@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import Navbar from '../components/navbar';
+import Navbar from '../components/Navbar';
 import { useNavigate } from 'react-router-dom';
 
 export default function AddTask() {
   const navigate = useNavigate();
-  
-  const [taskData, setTaskData] = useState({
+  const [taskSubmitted, setTaskSubmitted] = useState(false);
+
+  const defaultData = {
     title: '',
     description: '',
     company: '',
@@ -20,15 +21,16 @@ export default function AddTask() {
     startMinute: '',
     endHour: '',
     endMinute: '',
-    image: null
-  });
+    image: null,
+  };
+
+  const [taskData, setTaskData] = useState(defaultData);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    const newValue = files ? files[0] : value;
     setTaskData({
       ...taskData,
-      [name]: newValue
+      [name]: files ? files[0] : value,
     });
   };
 
@@ -43,7 +45,7 @@ export default function AddTask() {
       endTime:
         taskData.endHour && taskData.endMinute
           ? `${taskData.endHour}:${taskData.endMinute}`
-          : ''
+          : '',
     };
     delete submittedData.startHour;
     delete submittedData.startMinute;
@@ -51,20 +53,18 @@ export default function AddTask() {
     delete submittedData.endMinute;
 
     console.log('Task added successfully:', submittedData);
-    alert('Task added successfully!');
-
-    navigate('/feed'); 
+    setTaskSubmitted(true);
   };
 
   const inputStyle =
-    "w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-sm";
-  const labelStyle = "block text-sm font-bold text-gray-800 mb-1";
+    'w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-sm';
+  const labelStyle = 'block text-sm font-bold text-gray-800 mb-1';
   const requiredStar = <span className="text-red-500">*</span>;
 
   return (
-    <div className="bg-indigo-50 min-h-screen p-4">
-      <Navbar highlight={false} />
-      <h2 className="text-2xl font-bold text-gray-700 mt-6 mb-4 max-w-7xl mx-auto px-4">
+    <div className="bg-indigo-100 min-h-screen min-w-full p-2">
+      <Navbar />
+      <h2 className="mb-2 mt-2 text-3xl font-bold text-gray-700 px-4">
         Add New Task
       </h2>
 
@@ -151,7 +151,7 @@ export default function AddTask() {
             </div>
           </div>
 
-          {/* Right Column */}
+          
           <div className="space-y-6">
             <div>
               <label className={labelStyle}>Company{requiredStar}</label>
@@ -273,7 +273,7 @@ export default function AddTask() {
                 />
                 <label
                   htmlFor="image-upload"
-                  className="cursor-pointer bg-blue-500 text-white px-8 py-1 rounded-md hover:bg-blue-600 font-semibold transition duration-150"
+                  className="cursor-pointer bg-blue-400 text-white px-8 py-1 rounded-md hover:bg-blue-500 font-semibold transition duration-150"
                 >
                   Upload
                 </label>
@@ -282,13 +282,39 @@ export default function AddTask() {
           </div>
         </div>
 
+
         <div className="text-center mt-8">
-          <button
-            type="submit"
-            className="bg-green-400 hover:bg-green-500 text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150"
-          >
-            Add Task
-          </button>
+          {!taskSubmitted ? (
+            <button
+              type="submit"
+              className="bg-green-400 hover:bg-green-500 text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150"
+            >
+              Add Task
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-green-800 font-bold">Task added successfully</p>
+              <div className="flex justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaskData(defaultData);
+                    setTaskSubmitted(false);
+                  }}
+                  className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-10 py-2 rounded-md"
+                >
+                  Add Another Task
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/mytasks')}
+                  className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-10 py-2 rounded-md"
+                >
+                  Go to My Tasks
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </form>
     </div>
