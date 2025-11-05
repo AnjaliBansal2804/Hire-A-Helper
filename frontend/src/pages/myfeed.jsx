@@ -17,13 +17,19 @@ export default function MyFeed() {
           },
         });
 
+          if (response.status === 401) {
+          localStorage.removeItem("token");
+          window.location.href = "/signin";
+          return;
+        }
+
         if (!response.ok) {
           throw new Error('Failed to fetch feed');
         }
 
         const data = await response.json();
         setFeed(data.tasks || data.feed || []);
-        // adjust if backend response uses another key
+        
       } catch (err) {
         setError(err.message);
       } finally {
