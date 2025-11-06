@@ -91,16 +91,8 @@ const SignUp = () => {
             className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md"
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Phone Number</label>
-          <input
-            type="tel"
-            name="phoneNumber"
-            value={form.phoneNumber}
-            onChange={handleChange}
-            className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md"
-          />
-        </div>
+        
+
         <div>
           <label className="block text-sm font-medium text-gray-700">*Email</label>
           <input
@@ -123,7 +115,19 @@ const SignUp = () => {
             className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md"
           />
         </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Phone Number</label>
+          <input
+            type="tel"
+            name="phoneNumber"
+            value={form.phoneNumber}
+            onChange={handleChange}
+            className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md"
+          />
+        </div>
         {error && <div className="text-red-600 text-sm">{error}</div>}
+        
         <button
           type="submit"
           className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700"
