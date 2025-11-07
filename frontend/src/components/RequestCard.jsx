@@ -41,8 +41,11 @@ export default function RequestCard(props) {
 
   const handleCardClick = (e) => {
     if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
-    
-    navigate('/profile', { state: { userId } });
+    if (userId) {
+      navigate(`/profile/${userId}`);
+    } else {
+      navigate('/profile');
+    }
   };
 
   return (

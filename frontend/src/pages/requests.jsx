@@ -81,11 +81,12 @@ export default function UserRequestsPage() {
                 status={req.status}
                 description={req.message}
                 location={req.location}
+                date={new Date(req.date).toLocaleDateString()}
                 category={req.category}
                 onAccept={() => handleAccept(req.id)}
                 onReject={() => handleReject(req.id)}
                 onMarkPending={() => handlePending(req.id)}
-                userId={req.id}
+                userId={req.id || req.id || req.id}
               />
             ))}
           </div>
