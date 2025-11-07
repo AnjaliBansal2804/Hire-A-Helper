@@ -58,6 +58,7 @@ export default function MyFeed() {
               username={`${post.user_id?.firstName || ''} ${post.user_id?.lastName || ''}`.trim() || 'Unknown User'}
               title={post.title}
               status={post.status}
+              taskId={post._id}
               description={post.description}
               location={post.user_id?.location || post.location} 
               date={new Date(post.createdAt).toLocaleDateString()}

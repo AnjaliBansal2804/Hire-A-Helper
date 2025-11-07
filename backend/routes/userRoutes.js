@@ -6,6 +6,7 @@ import {
   forgotPassword,
   verifyPasswordResetOtp,
   resetPassword,
+  getUserPublic,
 } from "../controllers/user.controller.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -20,5 +21,6 @@ router.post("/reset-password", resetPassword);
 router.get("/profile", protect, (req, res) => {
   res.json({ message: "Profile data", user: req.user });
 });
+router.get("/public/:id", getUserPublic);
 
 export default router;
