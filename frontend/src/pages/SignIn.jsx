@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
+import Swal from 'sweetalert2';
 
 const SignIn = () => {
   const navigate = useNavigate();
@@ -10,6 +11,18 @@ const SignIn = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+const toast = (icon, title) => {
+    Swal.fire({
+      toast: true,
+      position: "top-end",
+      icon,
+      title,
+      showConfirmButton: false,
+      timer: 2000,
+      timerProgressBar: true,
+    });
+  };
 
   // Handle input changes
   const handleChange = e => {
@@ -29,12 +42,14 @@ const SignIn = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
-      // Save the JWT and user info
+      
       localStorage.setItem('token', data.token);
       localStorage.setItem('user', JSON.stringify(data.user));
+      toast("success", "Successfull")
       navigate('/feed');
     } catch (err) {
-      setError(err.message);
+      toast("error", "Something Went Wrong.")
+      setError(err.message || 'An unexpected error occurred.');
     } finally {
       setLoading(false);
     }
@@ -68,7 +83,7 @@ const SignIn = () => {
             className="mt-1 block w-full px-4 py-2 bg-white border border-gray-300 rounded-md"
           />
           <Link
-            to="/verify-otp"
+            to="/forgot-password" // <-- Corrected Link
             className="text-xs text-purple-600 hover:underline mt-1 block text-right"
           >
             Forgot password?
@@ -77,7 +92,7 @@ const SignIn = () => {
         {error && <div className="text-red-600 text-sm">{error}</div>}
         <button
           type="submit"
-          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700"
+          className="w-full py-2 px-4 rounded-md text-white bg-purple-600 hover:bg-purple-700 transition duration-150 ease-in-out"
           disabled={loading}
         >
           {loading ? 'Signing in...' : 'Sign In'}
