@@ -91,6 +91,10 @@ export const getFeedTasks = async (req, res) => {
 
     // Fetch tasks
     const tasks = await Task.find(filter)
+      .populate({
+           path: "user_id",
+           select: "firstName lastName avatarUrl location",
+          })
       .sort({ createdAt: -1 })
       .skip(Number(skip))
       .limit(Number(limit))
@@ -111,3 +115,48 @@ export const getFeedTasks = async (req, res) => {
     res.status(500).json({ message: "Server error", error: err.message });
   }
 };
+
+// PATCH /api/tasks/:id - update a task
+export const updateTask = async (req, res) => {
+  try {
+    const taskId = req.params.id;
+    const userId = req.user.id && (req.user._id || req.user.id);
+    if (!userId) return res.status(401).json({ message: "Not authorized" });
+
+    // Ensure the task belongs to the logged-in user
+    const task = await Task.findOne({ _id: taskId, user_id: userId });
+    if (!task) return res.status(404).json({ message: "Task not found" });
+
+    // Update only provided fields (partial update)
+    const updatedTask = await Task.findByIdAndUpdate(taskId, req.body, {
+      new: true,
+      runValidators: true,
+    });
+
+    return res.status(200).json({ message: "Task updated successfully", task: updatedTask });
+  } catch (err) {
+    console.error("updateTask error:", err);
+    return res.status(500).json({ message: "Error updating task", error: err.message });
+  }
+};
+
+// DELETE /api/tasks/:id - delete a task
+export const deleteTask = async (req, res) => {
+  try {
+    const taskId = req.params.id;
+    const userId = req.user.id && (req.user._id || req.user.id);
+    if (!userId) return res.status(401).json({ message: "Not authorized" });
+
+    // Ensure the task belongs to the logged-in user
+    const task = await Task.findOne({ _id: taskId, user_id: userId });
+    if (!task) return res.status(404).json({ message: "Task not found" });
+
+    await Task.findByIdAndDelete(taskId);
+    return res.status(200).json({ message: "Task deleted successfully" });
+  } catch (err) {
+    console.error("deleteTask error:", err);
+    return res.status(500).json({ message: "Error deleting task", error: err.message });
+  }
+};
+
+

@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import Navbar from '../components/navbar';
 import MyTaskCard from '../components/mytaskcard';
+import EditTaskModal from '../components/EditTaskModal';
 
 export default function MyTasks() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editingTask, setEditingTask] = useState(null);
+  const token = localStorage.getItem('token'); 
 
   useEffect(() => {
+    fetchTasks();
+  }, []);
+
+  
     const fetchTasks = async () => {
       try {
-        const token = localStorage.getItem('token'); // get auth token
+        
         const response = await fetch('http://localhost:5000/api/tasks/my', {
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -35,9 +42,52 @@ export default function MyTasks() {
         setLoading(false);
       }
     };
+    
+    const handleDelete = async (id) => {
+     if (!window.confirm('Are you sure you want to delete this task?')) return;
+     try {
+      const response = await fetch(`http://localhost:5000/api/tasks/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
 
-    fetchTasks();
-  }, []);
+      if (!response.ok) throw new Error('Failed to delete task');
+      
+      setTasks(tasks.filter((task) => task._id !== id));
+      alert('Task deleted successfully');
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const handleEdit = async(id) => {
+    const task = tasks.find((t) => t._id === id);
+    setEditingTask(task);
+  };
+
+    const handleSave = async (id, updatedFields) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/tasks/${id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(updatedFields),
+      });
+
+      if (!response.ok) throw new Error('Failed to update task');
+      const data = await response.json();
+
+      // Update UI with new data
+      setTasks(tasks.map((t) => (t._id === id ? data.task : t)));
+      setEditingTask(null);
+      alert('Task updated successfully');
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+    
 
   return (
     <div className="bg-indigo-100 min-h-screen min-w-full p-2">
@@ -49,9 +99,10 @@ export default function MyTasks() {
 
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
         {tasks.length > 0 ? (
-          tasks.map((task, idx) => (
+          tasks.map((task) => (
             <MyTaskCard
-              key={idx}
+              key={task._id}
+              id={task._id}
               image={task.image || '/images/cardimage3.png'}
               title={task.title}
               status={task.status}
@@ -59,94 +110,21 @@ export default function MyTasks() {
               location={task.location}
               date={new Date(task.date).toLocaleDateString()}
               category={task.category}
+              onEdit={handleEdit}
+              onDelete={handleDelete}
             />
           ))
         ) : (
           !loading && <p className="px-4 text-gray-500">No tasks found.</p>
         )}
       </div>
+      {editingTask && (
+        <EditTaskModal
+          task={editingTask}
+          onClose={() => setEditingTask(null)}
+          onSave={handleSave}
+        />
+      )}
     </div>
   );
 }
-
-
-/*import React, { useEffect, useState } from 'react';
-import Navbar from '../components/navbar';
-import MyTaskCard from '../components/mytaskcard';
-
-const tasks = [
-   // Example data 
-
-   {
-      image: "/images/cardimage2.png",
-      title: "Sowing Seeds",
-      status: "Completed",
-      description: "Looking for someone to help paint bedroom walls.",
-      location: "Sector 25, Delhi",
-      date: "15 OCt",
-      category: "Home"
-   },
-   {
-      image: "/images/cardimage3.png",
-      title: "Interior Designing",
-      status: "Active",
-      description: "Looking for someone to help paint bedroom walls.",
-      location: "Sector 25, Delhi",
-      date: "15 OCt",
-      category: "Paint"
-   },
-   {
-      image: "/images/cardimage4.png",
-      title: "Furniture Making",
-      status: "Active",
-      description: "Looking for someone to help paint bedroom walls.",
-      location: "Sector 25, Delhi",
-      date: "15 OCt",
-      category: "Home"
-   },
-   {
-      image: "/images/cardimage2.png",
-      title: "Gardening",
-      status: "Active",
-      description: "Looking for someone to help paint bedroom walls.",
-      location: "Sector 25, Delhi",
-      date: "15 OCt",
-      category: "Home"
-   },
-   {
-      image: "/images/cardimage4.png",
-      username: "Username6",
-      title: "Furniture Shifting",
-      status: "Active",
-      description: "Looking for someone to help paint bedroom walls.",
-      location: "Sector 25, Delhi",
-      date: "15 OCt",
-      category: "Home"
-   },
-   {
-      image: "/images/cardimage3.png",
-      title: "Home Decoration",
-      status: "Active",
-      description: "Looking for someone to help paint bedroom walls.",
-      location: "Sector 25, Delhi",
-      date: "15 OCt",
-      category: "Home"
-   },
-
-];
-
-export default function MyTasks() {
-   return (
-      <div className='bg-indigo-100 min-h-screen min-w-full md:min-w-full p-2'>
-         {<Navbar />}
-         <h2 className='mb-2 mt-2 text-3xl font-bold text-gray-700 px-4'>My Tasks</h2>
-         <div className='grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 lg: gap-6 lg:max-h-[440px] sm:max-h-[650px]  bg-violet-200 p-5 rounded-2xl overflow-y-scroll  overflow-x-hidden border-1 border-violet-300'>
-            {
-               tasks.map((task, idx) => (
-                  <MyTaskCard key={idx} {...task} />
-               ))
-            }
-         </div>
-      </div>
-   )
-}*/

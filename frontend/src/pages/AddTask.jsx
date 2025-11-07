@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import Navbar from '../components/Navbar';
+import Navbar from '../components/navbar';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
 export default function AddTask() {
   const navigate = useNavigate();
-  const [taskSubmitted, setTaskSubmitted] = useState(false);
 
   const defaultData = {
     title: '',
@@ -25,6 +25,8 @@ export default function AddTask() {
   };
 
   const [taskData, setTaskData] = useState(defaultData);
+  const [loading, setLoading] = useState(false);
+  const [taskSubmitted, setTaskSubmitted] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -34,26 +36,46 @@ export default function AddTask() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const submittedData = {
-      ...taskData,
-      startTime:
-        taskData.startHour && taskData.startMinute
-          ? `${taskData.startHour}:${taskData.startMinute}`
-          : '',
-      endTime:
-        taskData.endHour && taskData.endMinute
-          ? `${taskData.endHour}:${taskData.endMinute}`
-          : '',
-    };
-    delete submittedData.startHour;
-    delete submittedData.startMinute;
-    delete submittedData.endHour;
-    delete submittedData.endMinute;
 
-    console.log('Task added successfully:', submittedData);
-    setTaskSubmitted(true);
+    const formData = new FormData();
+    Object.entries(taskData).forEach(([key, value]) => {
+      if (value) formData.append(key, value);
+    });
+
+    formData.append('startTime', `${taskData.startDate} ${taskData.startHour}:${taskData.startMinute}`);
+    formData.append('endTime', `${taskData.endDate} ${taskData.endHour}:${taskData.endMinute}`);
+
+    if (taskData.image) formData.append('picture', taskData.image);
+
+    try {
+      setLoading(true);
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert('You must be logged in to add a task.');
+        return;
+      }
+
+      await axios.post(
+        'http://localhost:5000/api/tasks/addtask',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setTaskSubmitted(true);
+    } catch (error) {
+      console.error('Error adding task:', error.response?.data || error.message);
+      alert(`❌ Failed to add task: ${error.response?.data?.message || error.message}`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inputStyle =
@@ -62,9 +84,9 @@ export default function AddTask() {
   const requiredStar = <span className="text-red-500">*</span>;
 
   return (
-    <div className="bg-indigo-100 min-h-screen min-w-full p-2">
-      <Navbar />
-      <h2 className="mb-2 mt-2 text-3xl font-bold text-gray-700 px-4">
+    <div className="bg-indigo-50 min-h-screen p-4">
+      <Navbar highlight={false} />
+      <h2 className="text-2xl font-bold text-gray-700 mt-6 mb-4 max-w-7xl mx-auto px-4">
         Add New Task
       </h2>
 
@@ -151,7 +173,7 @@ export default function AddTask() {
             </div>
           </div>
 
-          
+          {/* Right Column */}
           <div className="space-y-6">
             <div>
               <label className={labelStyle}>Company{requiredStar}</label>
@@ -273,7 +295,7 @@ export default function AddTask() {
                 />
                 <label
                   htmlFor="image-upload"
-                  className="cursor-pointer bg-blue-400 text-white px-8 py-1 rounded-md hover:bg-blue-500 font-semibold transition duration-150"
+                  className="cursor-pointer bg-blue-500 text-white px-8 py-1 rounded-md hover:bg-blue-600 font-semibold transition duration-150"
                 >
                   Upload
                 </label>
@@ -282,18 +304,22 @@ export default function AddTask() {
           </div>
         </div>
 
-
+        
         <div className="text-center mt-8">
           {!taskSubmitted ? (
             <button
               type="submit"
-              className="bg-green-400 hover:bg-green-500 text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150"
+              disabled={loading}
+              className={`${
+                loading ? 'bg-gray-400' : 'bg-green-400 hover:bg-green-500'
+              } text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150`}
             >
-              Add Task
+              {loading ? 'Adding...' : 'Add Task'}
             </button>
           ) : (
             <div className="space-y-4">
               <p className="text-green-800 font-bold">Task added successfully</p>
+
               <div className="flex justify-center gap-4">
                 <button
                   type="button"
@@ -305,6 +331,7 @@ export default function AddTask() {
                 >
                   Add Another Task
                 </button>
+
                 <button
                   type="button"
                   onClick={() => navigate('/mytasks')}
