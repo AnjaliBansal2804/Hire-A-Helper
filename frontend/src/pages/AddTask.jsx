@@ -331,7 +331,7 @@ export default function AddTask() {
             
               <div className="border border-gray-400 rounded-md p-6 flex flex-col items-center justify-center bg-white h-full min-h-[150px]">
           
-                <p className="text-gray-400 mb-3 font-medium">Upload  </p>
+                <p className="text-gray-400 mb-3 font-medium">Upload</p>
                 <input
                   type="file"
                   name="image"
