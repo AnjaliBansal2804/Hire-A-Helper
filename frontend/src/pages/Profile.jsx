@@ -28,7 +28,7 @@ const Profile = () => {
   }, []);
 
   return (
-    <div className="bg-indigo-100 min-h-screen min-w-full p-2">
+    <div className="bg-indigo-100 min-h-screen min-w-full pt-28 px-4 p-2">
       <Navbar />
       <div className="max-w-2xl mx-auto bg-white mt-8 shadow-lg rounded-lg p-8 border-t-8 border-purple-500">
         <h2 className="text-3xl font-bold text-indigo-700 mb-6 text-center font-mono">My Profile</h2>

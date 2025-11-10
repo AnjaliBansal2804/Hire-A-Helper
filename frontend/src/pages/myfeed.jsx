@@ -41,7 +41,7 @@ export default function MyFeed() {
   }, []);
 
   return (
-    <div className="bg-indigo-100 min-h-screen min-w-full p-2">
+    <div className="bg-indigo-100 min-h-screen min-w-full p-2 pt-28 px-4">
       <Navbar />
       <h2 className="mb-2 mt-2 text-3xl font-bold text-gray-700 px-4">Community Feed</h2>
 
