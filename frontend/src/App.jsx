@@ -12,7 +12,7 @@ const App = () => {
   }, [navigate]);
 
   return (
-    <div className="flex flex-col lg:flex-row min-h-screen bg-white text-gray-800">
+    <div className="flex flex-col lg:flex-row max-h-screen bg-white text-gray-800">
 
       {/* Left Section - Image Background */}
       <div className="relative w-full lg:w-1/2 bg-purple-900 overflow-hidden flex items-center justify-center p-4 lg:p-10">
