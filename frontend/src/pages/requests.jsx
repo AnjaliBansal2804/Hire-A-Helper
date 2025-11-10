@@ -3,18 +3,10 @@ import Navbar from '../components/navbar';
 import RequestCard from '../components/RequestCard';
 import { Link, useSearchParams } from 'react-router-dom';
 
-// example data
-const initialRequests = [
-  { id: 1, name: 'User 1', role: 'Software Developer', message: 'Requesting to Develop a Responsive Website for their business.', image: '/images/img1.png', status: 'pending', category: 'Development', location: 'New York, NY', date: '2024-11-15' },
-  { id: 2, name: 'User 2', role: 'Viewer', message: 'Needs view-only permissions for the Q4 report.', image: '/images/cardimage2.png', status: 'pending', category: 'Admin', location: 'Los Angeles, CA', date: '2024-11-16' },
-  { id: 3, name: 'User 3', role: 'Contributor', message: 'Wants to contribute to the new marketing project.', image: '/images/cardimage3.png', status: 'pending', category: 'Marketing', location: 'Chicago, IL', date: '2024-11-17' },
-  { id: 4, name: 'User 4', role: 'Software Developer', message: 'Requesting to Develop a Responsive Website for their business.', image: '/images/cardimage4.png', status: 'pending', category: 'Development', location: 'Houston, TX', date: '2024-11-18' },
-  { id: 5, name: 'User 5', role: 'Software Developer', message: 'Requesting to Develop a Responsive Website for their business.', image: '/images/cardimg.png', status: 'pending', category: 'Development', location: 'Phoenix, AZ', date: '2024-11-19' },
-  { id: 6, name: 'User 6', role: 'Software Developer', message: 'Requesting to Develop a Responsive Website for their business.', image: '/images/cardimage2.png', status: 'pending', category: 'Development', location: 'Philadelphia, PA', date: '2024-11-20' },
-];
-
 export default function UserRequestsPage() {
-  const [requests, setRequests] = useState(initialRequests);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchParams] = useSearchParams();
 
   const [toast, setToast] = useState({ open: false, message: '', type: 'success' });
@@ -26,27 +18,118 @@ export default function UserRequestsPage() {
     return () => clearTimeout(t);
   }, [toast.open]);
 
-  const getReq = (id) => requests.find(r => r.id === id);
+  useEffect(() => {
+    fetchReceivedRequests();
+  }, []);
 
-  const setStatus = (id, status) =>
-    setRequests(prev => prev.map(r => (r.id === id ? { ...r, status } : r)));
+  const fetchReceivedRequests = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = "/signin";
+        return;
+      }
 
-  const handleAccept = (id) => {
-    const name = getReq(id)?.name || 'Request';
-    setStatus(id, 'accepted');
-    showToast(`Accepted: ${name}`, 'success');
+      const response = await fetch('http://localhost:5000/api/requests/received/all', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "/signin";
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch requests');
+      }
+
+      const data = await response.json();
+      setRequests(data || []);
+    } catch (err) {
+      setError(err.message);
+      showToast(err.message, 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleReject = (id) => {
-    const name = getReq(id)?.name || 'Request';
-    setStatus(id, 'rejected');
-    showToast(`Rejected: ${name}`, 'error');
+  const handleAccept = async (requestId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:5000/api/requests/${requestId}/accept`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "/signin";
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to accept request');
+      }
+
+      setRequests(prev => prev.map(r => 
+        r._id === requestId ? { ...r, status: 'accepted' } : r
+      ));
+
+      const requesterName = requests.find(r => r._id === requestId)?.requester?.firstName || 'Request';
+      showToast(`Accepted: ${requesterName}`, 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to accept request', 'error');
+    }
   };
 
-  const handlePending = (id) => {
-    const name = getReq(id)?.name || 'Request';
-    setStatus(id, 'pending');
-    showToast(`Marked pending: ${name}`, 'warning');
+  const handleReject = async (requestId) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:5000/api/requests/${requestId}/reject`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "/signin";
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Failed to reject request');
+      }
+
+      setRequests(prev => prev.map(r => 
+        r._id === requestId ? { ...r, status: 'rejected' } : r
+      ));
+
+      const requesterName = requests.find(r => r._id === requestId)?.requester?.firstName || 'Request';
+      showToast(`Rejected: ${requesterName}`, 'error');
+    } catch (err) {
+      showToast(err.message || 'Failed to reject request', 'error');
+    }
+  };
+
+  const handlePending = async (requestId) => {
+    setRequests(prev => prev.map(r => 
+      r._id === requestId ? { ...r, status: 'pending' } : r
+    ));
+    const requesterName = requests.find(r => r._id === requestId)?.requester?.firstName || 'Request';
+    showToast(`Marked pending: ${requesterName}`, 'warning');
   };
 
   const statusFilter = (searchParams.get('status') || '').toLowerCase();
@@ -70,31 +153,72 @@ export default function UserRequestsPage() {
           </Link>
         </div>
 
-        {visibleRequests.length > 0 ? (
+        <div className="flex gap-2 mb-4">
+          <Link
+            to="/requests"
+            className={`px-3 py-1 rounded-md text-sm ${
+              statusFilter === '' ? 'bg-purple-600 text-white' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            All
+          </Link>
+          <Link
+            to="/requests?status=pending"
+            className={`px-3 py-1 rounded-md text-sm ${
+              statusFilter === 'pending' ? 'bg-yellow-500 text-white' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            Pending
+          </Link>
+          <Link
+            to="/requests?status=accepted"
+            className={`px-3 py-1 rounded-md text-sm ${
+              statusFilter === 'accepted' ? 'bg-green-600 text-white' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            Accepted
+          </Link>
+          <Link
+            to="/requests?status=rejected"
+            className={`px-3 py-1 rounded-md text-sm ${
+              statusFilter === 'rejected' ? 'bg-red-600 text-white' : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            Rejected
+          </Link>
+        </div>
+
+        {loading && <div className="text-center text-gray-500">Loading requests...</div>}
+        {error && <div className="text-center text-red-500">Error: {error}</div>}
+        
+        {!loading && !error && visibleRequests.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {visibleRequests.map((req) => (
               <RequestCard
-                key={req.id}
-                image={req.image}
-                username={req.name}
-                title={req.role}
-                status={req.status}
-                description={req.message}
-                location={req.location}
-                date={new Date(req.date).toLocaleDateString()}
-                category={req.category}
-                onAccept={() => handleAccept(req.id)}
-                onReject={() => handleReject(req.id)}
-                onMarkPending={() => handlePending(req.id)}
-                userId={req.id || req.id || req.id}
+                key={req._id}
+                image={req.task?.picture || '/images/cardimg.png'}
+                username={`${req.requester?.firstName || ''} ${req.requester?.lastName || ''}`.trim() || 'Unknown User'}
+                title={req.task?.title || 'Task'}
+                role={req.task?.category || 'N/A'}
+                status={req.status || 'pending'}
+                description={req.task?.description || 'No description'}
+                location={req.task?.location || 'N/A'}
+                date={new Date(req.createdAt || req.task?.createdAt).toLocaleDateString()}
+                category={req.task?.category || 'General'}
+                onAccept={() => handleAccept(req._id)}
+                onReject={() => handleReject(req._id)}
+                onMarkPending={() => handlePending(req._id)}
+                userId={req.requester?._id || req.requester}
               />
             ))}
           </div>
         ) : (
-          <div className="text-center bg-white p-8 rounded-lg shadow-md border border-gray-200">
-            <h2 className="text-xl font-semibold text-gray-700">No Requests</h2>
-            <p className="text-gray-500 mt-2">Try a different filter.</p>
-          </div>
+          !loading && !error && (
+            <div className="text-center bg-white p-8 rounded-lg shadow-md border border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-700">No Requests</h2>
+              <p className="text-gray-500 mt-2">Try a different filter.</p>
+            </div>
+          )
         )}
       </div>
 

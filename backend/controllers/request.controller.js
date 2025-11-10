@@ -59,7 +59,13 @@ export const getSentRequests = async (req, res) => {
   try {
     const requesterId = req.user.id;
     const requests = await Request.find({ requester: requesterId })
-      .populate("task")
+      .populate({
+        path: "task",
+        populate: {
+          path: "user_id",
+          select: "firstName lastName",
+        },
+      })
       .populate("requester", "-password");
     res.json(requests);
   } catch (err) {
