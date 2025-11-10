@@ -1,9 +1,18 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, {useEffect} from 'react';
+import { Link , useNavigate} from 'react-router-dom';
 
 const App = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate("/feed", { replace: true });
+    }
+  }, [navigate]);
+
   return (
-    <div className="flex flex-col lg:flex-row min-h-screen bg-white text-gray-800">
+    <div className="flex flex-col lg:flex-row max-h-screen bg-white text-gray-800">
 
       {/* Left Section - Image Background */}
       <div className="relative w-full lg:w-1/2 bg-purple-900 overflow-hidden flex items-center justify-center p-4 lg:p-10">

@@ -23,9 +23,7 @@ const Navbar = () => {
           <img src="/images/logo.png" className="max-w-[160px] h-auto" alt="logo" />
         </Link>
         <div className="flex items-center space-x-4">
-          <Link to="/settings">
-            <img src="/images/settingsimage.png" className="w-8 h-8" alt="setting-logo" />
-          </Link>
+
           <Link to="/notifications">
             <img src="/images/notification.png" className="w-8 h-8" alt="notification-logo" />
           </Link>
