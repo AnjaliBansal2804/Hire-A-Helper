@@ -34,7 +34,7 @@ const Profile = () => {
   }, []);
 
   return (
-    <div className="bg-indigo-100 min-h-screen p-2 sm:p-4 ">
+    <div className="bg-indigo-100 min-h-screen p-2 pt-28 px-4  ">
       <Navbar />
       
    
