@@ -1,5 +1,6 @@
+// updated
+
 import React, { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 export default function RequestCard(props) {
   const {
@@ -14,20 +15,16 @@ export default function RequestCard(props) {
     category,
     onAccept,
     onReject,
-    onMarkPending,
     userId,
     showActions = true,
     ...rest
   } = props;
-
-  const navigate = useNavigate();
 
   const imagesList = [
     '/images/cardimg.png',
     '/images/cardimage2.png',
     '/images/cardimage3.png',
     '/images/cardimage4.png',
-
   ];
 
   const chosenImage = useMemo(() => {
@@ -39,19 +36,10 @@ export default function RequestCard(props) {
     return imagesList[idx];
   }, [image, username, title]);
 
-  const handleCardClick = (e) => {
-    if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
-    if (userId) {
-      navigate(`/profile/${userId}`);
-    } else {
-      navigate('/profile');
-    }
-  };
-
   return (
-    <div 
-      className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 cursor-pointer hover:shadow-lg transition-shadow flex flex-col h-full"
-      onClick={handleCardClick}
+    <div
+      className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow flex flex-col h-full"
+      {...rest}
     >
       <div className="relative w-full aspect-[4/3] bg-gray-100 overflow-hidden">
         <img
@@ -63,8 +51,8 @@ export default function RequestCard(props) {
           onError={(e) => { e.currentTarget.src = '/images/cardimg.png'; }}
         />
       </div>
-      
-      <div className="p-4 flex-1 flex flex-col"> 
+
+      <div className="p-4 flex-1 flex flex-col">
         <div className="mb-2">
           {category && (
             <span className="inline-block px-2 py-1 text-xs font-medium rounded-md text-indigo-600 bg-blue-200">
@@ -72,24 +60,29 @@ export default function RequestCard(props) {
             </span>
           )}
         </div>
-        
+
         <div className="flex flex-row justify-between items-center mb-2">
           <span className="font-semibold text-lg text-gray-800 truncate">{username}</span>
-          <span className={`px-2 py-1 text-xs font-medium rounded-md whitespace-nowrap ml-2 ${
-            status === "pending" ? "bg-yellow-100 text-yellow-700" :
-            status === "accepted" ? "bg-green-100 text-green-700" : 
-            status === "rejected" ? "bg-red-100 text-red-700" :
-            "bg-gray-100 text-gray-700"
-          }`}>
+          <span
+            className={`px-2 py-1 text-xs font-medium rounded-md whitespace-nowrap ml-2 ${
+              status === 'pending'
+                ? 'bg-yellow-100 text-yellow-700'
+                : status === 'accepted'
+                ? 'bg-green-100 text-green-700'
+                : status === 'rejected'
+                ? 'bg-red-100 text-red-700'
+                : 'bg-gray-100 text-gray-700'
+            }`}
+          >
             {status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Active'}
           </span>
         </div>
 
-        <h3 className='text-indigo-950 font-bold text-xl mb-2 line-clamp-2'>
+        <h3 className="text-indigo-950 font-bold text-xl mb-2 line-clamp-2">
           {title || role}
         </h3>
-        
-        <p className='text-sm text-gray-600 mb-3 line-clamp-3 flex-grow'>
+
+        <p className="text-sm text-gray-600 mb-3 line-clamp-3 flex-grow">
           {description}
         </p>
 
@@ -113,36 +106,18 @@ export default function RequestCard(props) {
             )}
 
             {status === 'accepted' && (
-              <div className="flex gap-2">
-                <button
-                  onClick={(e) => { e.stopPropagation(); onMarkPending && onMarkPending(); }}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-400 rounded-md hover:bg-gray-50"
-                >
-                  Mark Pending
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); onReject && onReject(); }}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-red-700 bg-white border border-red-500 rounded-md hover:bg-red-50"
-                >
-                  Move to Rejected
-                </button>
+              <div className="flex">
+                <span className="flex-1 text-center px-3 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-md cursor-default">
+                  Accepted
+                </span>
               </div>
             )}
 
             {status === 'rejected' && (
-              <div className="flex gap-2">
-                <button
-                  onClick={(e) => { e.stopPropagation(); onMarkPending && onMarkPending(); }}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-400 rounded-md hover:bg-gray-50"
-                >
-                  Mark Pending
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); onAccept && onAccept(); }}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-green-700 bg-white border border-green-500 rounded-md hover:bg-green-50"
-                >
-                  Move to Accepted
-                </button>
+              <div className="flex">
+                <span className="flex-1 text-center px-3 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-md cursor-default">
+                  Rejected
+                </span>
               </div>
             )}
           </div>
