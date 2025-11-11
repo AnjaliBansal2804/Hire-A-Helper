@@ -39,8 +39,7 @@ export default function RequestCard(props) {
     return imagesList[idx];
   }, [image, username, title]);
 
-  const handleCardClick = (e) => {
-    if (e.target.tagName === 'BUTTON' || e.target.closest('button')) return;
+  const handleShowProfile = () => {
     if (userId) {
       navigate(`/profile/${userId}`);
     } else {
@@ -50,8 +49,7 @@ export default function RequestCard(props) {
 
   return (
     <div 
-      className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 cursor-pointer hover:shadow-lg transition-shadow flex flex-col h-full"
-      onClick={handleCardClick}
+      className="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow flex flex-col h-full"
     >
       <div className="relative w-full aspect-[4/3] bg-gray-100 overflow-hidden">
         <img
@@ -93,8 +91,17 @@ export default function RequestCard(props) {
           {description}
         </p>
 
+        <div className="mt-auto mb-2">
+          <button
+            onClick={handleShowProfile}
+            className="w-full px-3 py-2 text-sm font-medium text-purple-700 bg-white border border-purple-500 rounded-md hover:bg-purple-50 transition-colors"
+          >
+            Show Profile
+          </button>
+        </div>
+
         {showActions && (
-          <div className="mt-auto">
+          <div className="mt-2">
             {status === 'pending' && (
               <div className="flex gap-2">
                 <button

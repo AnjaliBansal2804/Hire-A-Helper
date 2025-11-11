@@ -10,7 +10,9 @@ const FeedCard = ({
     location,
     date,
     requestState,
-    category
+    category,
+    taskId,
+    onSendRequest
 }) => {
   return (
     <div className='bg-white shadow-md rounded-lg overflow-hidden transition-transform hover:scale-105 m-2 flex flex-col'>
@@ -57,10 +59,26 @@ const FeedCard = ({
         {/* Request Button */}
         <div className='mt-4'>
           {requestState === "none" && (
-            <button className="w-full rounded px-2 py-1 text-white bg-teal-600 transition hover:bg-teal-700">Send Request</button>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onSendRequest && taskId) {
+                  onSendRequest(taskId);
+                }
+              }}
+              className="w-full rounded px-2 py-1 text-white bg-teal-600 transition hover:bg-teal-700"
+            >
+              Send Request
+            </button>
           )}
           {requestState === "sent" && (
             <button className="w-full rounded px-2 py-1 text-white bg-orange-400 transition hover:bg-orange-600 cursor-not-allowed" disabled>Request Sent</button>
+          )}
+          {requestState === "accepted" && (
+            <button className="w-full rounded px-2 py-1 text-white bg-green-500 transition cursor-not-allowed" disabled>Request Accepted</button>
+          )}
+          {requestState === "rejected" && (
+            <button className="w-full rounded px-2 py-1 text-white bg-red-400 transition cursor-not-allowed" disabled>Request Rejected</button>
           )}
           {requestState === "completed" && (
             <button className="w-full rounded px-2 py-1 text-white bg-red-500 transition cursor-not-allowed" disabled>Completed</button>
