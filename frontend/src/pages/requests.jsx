@@ -57,11 +57,11 @@ export default function UserRequestsPage() {
   }, [requests, statusFilter]);
 
   return (
-    <div className='bg-indigo-100 min-h-screen min-w-full md:min-w-full p-2'>
+    <div className='bg-indigo-100 min-h-screen min-w-full md:min-w-full pt-24 px-2 p-2'>
       <div><Navbar/></div>
       <div className="max-w-6xl mx-auto mt-4 md:mt-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">Task Requests Received</h1>
+          <h1 className=" mt-2 text-3xl  font-bold text-gray-700 max-w-7xl ">Task Requests Received</h1>
           <Link
             to="/myrequests"
             className="px-6 py-2 text-sm font-medium text-purple-700 bg-white border border-purple-500 rounded-md hover:bg-purple-50 transition-colors"

@@ -126,9 +126,9 @@ export default function AddTask() {
   const requiredStar = <span className="text-red-500">*</span>;
 
   return (
-    <div className="bg-indigo-50 min-h-screen pt-28 px-4 p-4">
+    <div className="bg-indigo-50 min-h-screen pt-32 px-4 p-4">
       <Navbar highlight={false} />
-      <h2 className="text-2xl font-bold text-gray-700 mt-6 mb-4 max-w-7xl mx-auto px-4">
+      <h2 className="mb-4 mt-2 text-3xl  font-bold text-gray-700 max-w-7xl mx-auto px-4">
         Add New Task
       </h2>
 

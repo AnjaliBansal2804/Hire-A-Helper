@@ -1,11 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 
 const Navbar = ({ hideAddTask = false }) => {
   const [reqOpen, setReqOpen] = useState(false);
   const reqRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isAddTaskPage = location.pathname === '/addtask';
 
   useEffect(() => {
     const onDocMouseDown = (e) => {
@@ -17,8 +20,8 @@ const Navbar = ({ hideAddTask = false }) => {
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 bg-white border-b-2 border-indigo-400 shadow-md">
-
       
+      {/* -------- TOP ROW: LOGO + NOTIFICATION + PROFILE -------- */}
       <div className="flex items-center justify-between px-4 py-2">
         <Link to="/feed">
           <img src="/images/logo.png" className="max-w-[160px] h-auto" alt="logo" />
@@ -35,13 +38,13 @@ const Navbar = ({ hideAddTask = false }) => {
         </div>
       </div>
 
-      {/* -------- BOTTOM ROW: NAV LINKS + SEARCH + ADD TASK -------- */}
+     
       <div className="flex flex-col md:flex-row md:items-center md:justify-between px-4 py-2 border-t border-indigo-100 gap-3">
 
-        {/* -------- NAVIGATION LINKS -------- */}
+       
         <div className="flex flex-col md:flex-row gap-2 md:gap-6 text-gray-700 font-semibold text-lg">
           
-          {/* FEED */}
+        
           <NavLink
             to="/feed"
             className={({ isActive }) =>
@@ -53,7 +56,7 @@ const Navbar = ({ hideAddTask = false }) => {
             Feed
           </NavLink>
 
-          {/* MY TASKS */}
+          
           <NavLink
             to="/mytasks"
             className={({ isActive }) =>
@@ -153,10 +156,10 @@ const Navbar = ({ hideAddTask = false }) => {
           </div>
         </div>
 
-        
+       
         <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 mt-2 md:mt-0 w-full md:w-auto">
 
-         
+          {/* SEARCH BAR */}
           <div className="relative w-full md:w-64">
             <input
               type="text"
@@ -167,7 +170,7 @@ const Navbar = ({ hideAddTask = false }) => {
           </div>
 
          
-          {!hideAddTask && (
+          {!hideAddTask && !isAddTaskPage && (
             <Link
               to="/addtask"
               className="text-center bg-purple-600 text-white px-5 py-2 rounded-lg hover:bg-purple-700 transition w-full md:w-auto"
