@@ -15,6 +15,11 @@ const notificationSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    status: {
+      type: String,
+      enum: ['Pending', 'Accepted', 'Rejected', 'Completed', 'Approved', 'Task Uploaded'],
+      default: 'Pending',
+    },
   },
   { timestamps: true }
 );
