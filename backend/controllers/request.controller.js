@@ -32,6 +32,7 @@ export const sendRequest = async (req, res) => {
      await Notification.create({
        user_id: task.user_id,
        body: `New request received for your task "${task.title}".`,
+       status: 'Pending',
      });
     res.status(201).json(newRequest);
   } catch (err) {
@@ -91,6 +92,7 @@ export const acceptRequest = async (req, res) => {
     await Notification.create({
       user_id: request.requester,
       body: `Your request for task "${request.task.title}" has been accepted!`,
+      status: 'Accepted',
     });
 
     res.json({ message: "Request accepted", request });
@@ -117,6 +119,7 @@ export const rejectRequest = async (req, res) => {
     await Notification.create({
       user_id: request.requester,
       body: `Your request for task "${request.task.title}" was rejected.`,
+      status: 'Rejected',
     });
 
     res.json({ message: "Request rejected", request });
