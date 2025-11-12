@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState , useEffect} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/AuthLayout';
 import Swal from 'sweetalert2';
@@ -11,6 +11,14 @@ const SignIn = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      // If user is already logged in, redirect away from login page
+      navigate("/feed", { replace: true });
+    }
+  }, [navigate]);
 
 const toast = (icon, title) => {
     Swal.fire({

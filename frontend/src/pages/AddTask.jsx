@@ -6,7 +6,7 @@ import axios from 'axios';
 export default function AddTask() {
   const navigate = useNavigate();
 
-  const [taskData, setTaskData] = useState({
+  const defaultData = {
     title: '',
     description: '',
     company: '',
@@ -22,9 +22,11 @@ export default function AddTask() {
     endHour: '',
     endMinute: '',
     image: null,
-  });
+  };
 
+  const [taskData, setTaskData] = useState(defaultData);
   const [loading, setLoading] = useState(false);
+  const [taskSubmitted, setTaskSubmitted] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -37,19 +39,59 @@ export default function AddTask() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Construct form data
-    const formData = new FormData();
-    Object.entries(taskData).forEach(([key, value]) => {
-      if (value) formData.append(key, value);
-    });
+    // Validate required fields
+    if (!taskData.title || !taskData.description || !taskData.location || !taskData.startDate) {
+      alert('Please fill in all required fields: Title, Description, Location, and Start Date');
+      return;
+    }
 
-    formData.append('startTime', `${taskData.startDate} ${taskData.startHour}:${taskData.startMinute}`);
-    formData.append('endTime', `${taskData.endDate} ${taskData.endHour}:${taskData.endMinute}`);
-    if (taskData.image) formData.append('picture', taskData.image);
+    const formData = new FormData();
+    
+    
+    formData.append('title', taskData.title);
+    formData.append('description', taskData.description);
+    formData.append('location', taskData.location);
+    formData.append('category', taskData.category || '');
+    
+   
+    if (taskData.company) formData.append('company', taskData.company);
+    if (taskData.companyDescription) formData.append('companyDescription', taskData.companyDescription);
+    if (taskData.mode) formData.append('mode', taskData.mode);
+    if (taskData.additionalDetails) formData.append('additionalDetails', taskData.additionalDetails);
+
+    
+    const formatToISO = (dateStr) => {
+      if (!dateStr) return '';
+      const parts = dateStr.split('/');
+      if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateStr;
+    };
+
+    const startDateISO = formatToISO(taskData.startDate);
+    const endDateISO = formatToISO(taskData.endDate);
+
+    // Create proper datetime strings
+    const startTime = `${startDateISO} ${taskData.startHour || '00'}:${taskData.startMinute || '00'}:00`;
+    formData.append('startTime', startTime);
+
+    if (taskData.endDate) {
+      const endTime = `${endDateISO} ${taskData.endHour || '00'}:${taskData.endMinute || '00'}:00`;
+      formData.append('endTime', endTime);
+    }
+
+    if (taskData.image) {
+      formData.append('picture', taskData.image);
+    }
+
+    console.log('Sending form data:');
+    for (let [key, value] of formData.entries()) {
+      console.log(key + ': ' + value);
+    }
 
     try {
       setLoading(true);
-
       const token = localStorage.getItem('token');
       if (!token) {
         alert('You must be logged in to add a task.');
@@ -67,26 +109,26 @@ export default function AddTask() {
         }
       );
 
-      console.log('Task added successfully:', response.data);
-      alert('✅ Task added successfully!');
-      navigate('/feed');
+      console.log('Task created successfully:', response.data);
+      setTaskSubmitted(true);
     } catch (error) {
-      console.error('Error adding task:', error.response?.data || error.message);
+      console.error('Full error:', error.response?.data || error.message);
       alert(`❌ Failed to add task: ${error.response?.data?.message || error.message}`);
     } finally {
       setLoading(false);
     }
   };
 
+  
   const inputStyle =
     'w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-sm';
   const labelStyle = 'block text-sm font-bold text-gray-800 mb-1';
   const requiredStar = <span className="text-red-500">*</span>;
 
   return (
-    <div className="bg-indigo-50 min-h-screen p-4">
+    <div className="bg-indigo-50 min-h-screen pt-32 px-4 p-4">
       <Navbar highlight={false} />
-      <h2 className="text-2xl font-bold text-gray-700 mt-6 mb-4 max-w-7xl mx-auto px-4">
+      <h2 className="mb-4 mt-2 text-3xl  font-bold text-gray-700 max-w-7xl mx-auto px-4">
         Add New Task
       </h2>
 
@@ -95,7 +137,7 @@ export default function AddTask() {
         className="max-w-7xl mx-auto bg-[#D1CDF2] p-8 rounded-lg shadow-lg"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-          {/* Left Column */}
+         
           <div className="space-y-6">
             <div>
               <label className={labelStyle}>Title{requiredStar}</label>
@@ -144,12 +186,11 @@ export default function AddTask() {
                 onChange={handleChange}
                 placeholder="Technology / Gardening / Home Furnishing"
                 className={inputStyle}
-                required
               />
             </div>
 
             <div>
-              <label className={labelStyle}>Mode of Working{requiredStar}</label>
+              <label className={labelStyle}>Mode of Working</label>
               <input
                 type="text"
                 name="mode"
@@ -157,7 +198,6 @@ export default function AddTask() {
                 onChange={handleChange}
                 placeholder="Hybrid / Onsite / Remote"
                 className={inputStyle}
-                required
               />
             </div>
 
@@ -173,10 +213,10 @@ export default function AddTask() {
             </div>
           </div>
 
-          {/* Right Column */}
+  
           <div className="space-y-6">
             <div>
-              <label className={labelStyle}>Company{requiredStar}</label>
+              <label className={labelStyle}>Company</label>
               <input
                 type="text"
                 name="company"
@@ -184,25 +224,25 @@ export default function AddTask() {
                 onChange={handleChange}
                 placeholder="Company name"
                 className={inputStyle}
-                required
               />
 
               <label className="block text-sm font-bold text-gray-800 mt-6 mb-1">
                 Company Description
               </label>
+             
               <input
                 type="text"
                 name="companyDescription"
                 value={taskData.companyDescription}
                 onChange={handleChange}
                 placeholder="Company goals"
-                className={inputStyle}
+                className={inputStyle} 
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className={labelStyle}>Start Date</label>
+                <label className={labelStyle}>Start Date{requiredStar}</label>
                 <input
                   type="text"
                   name="startDate"
@@ -210,6 +250,7 @@ export default function AddTask() {
                   onChange={handleChange}
                   placeholder="dd/mm/yyyy"
                   className={inputStyle}
+                  required
                 />
               </div>
               <div>
@@ -229,6 +270,7 @@ export default function AddTask() {
               <div>
                 <label className={labelStyle}>Start Time</label>
                 <div className="flex space-x-2 items-end">
+                
                   <input
                     type="number"
                     name="startHour"
@@ -240,6 +282,7 @@ export default function AddTask() {
                     max="23"
                   />
                   <span className="text-gray-600 font-bold mb-1">:</span>
+                  
                   <input
                     type="number"
                     name="startMinute"
@@ -256,6 +299,7 @@ export default function AddTask() {
               <div>
                 <label className={labelStyle}>End Time</label>
                 <div className="flex space-x-2 items-end">
+                 
                   <input
                     type="number"
                     name="endHour"
@@ -267,6 +311,7 @@ export default function AddTask() {
                     max="23"
                   />
                   <span className="text-gray-600 font-bold mb-1">:</span>
+                 
                   <input
                     type="number"
                     name="endMinute"
@@ -283,8 +328,10 @@ export default function AddTask() {
 
             <div>
               <label className={labelStyle}>Upload Image</label>
+            
               <div className="border border-gray-400 rounded-md p-6 flex flex-col items-center justify-center bg-white h-full min-h-[150px]">
-                <p className="text-gray-500 mb-4">Upload an image</p>
+          
+                <p className="text-gray-400 mb-3 font-medium">Upload</p>
                 <input
                   type="file"
                   name="image"
@@ -297,27 +344,56 @@ export default function AddTask() {
                   htmlFor="image-upload"
                   className="cursor-pointer bg-blue-500 text-white px-8 py-1 rounded-md hover:bg-blue-600 font-semibold transition duration-150"
                 >
-                  Upload
+                  Choose File
                 </label>
+                {taskData.image && (
+                  <p className="text-green-600 text-sm mt-2">File selected: **{taskData.image.name}**</p>
+                )}
               </div>
             </div>
           </div>
         </div>
 
+        
         <div className="text-center mt-8">
-          <button
-            type="submit"
-            disabled={loading}
-            className={`${
-              loading ? 'bg-gray-400' : 'bg-green-400 hover:bg-green-500'
-            } text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150`}
-          >
-            {loading ? 'Adding...' : 'Add Task'}
-          </button>
+          {!taskSubmitted ? (
+            <button
+              type="submit"
+              disabled={loading}
+              className={`${
+                loading ? 'bg-gray-400' : 'bg-green-400 hover:bg-green-500'
+              } text-black font-extrabold px-16 py-3 rounded-lg shadow-md transition duration-150`}
+            >
+              {loading ? 'Adding...' : 'Add Task'}
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-green-800 font-bold">Task added successfully</p>
+
+              <div className="flex justify-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTaskData(defaultData);
+                    setTaskSubmitted(false);
+                  }}
+                  className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-10 py-2 rounded-md"
+                >
+                  Add Another Task
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/mytasks')}
+                  className="cursor-pointer bg-blue-500 hover:bg-blue-600 text-white px-10 py-2 rounded-md"
+                >
+                  Go to My Tasks
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </form>
     </div>
   );
 }
-
-

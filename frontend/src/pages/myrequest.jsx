@@ -1,41 +1,65 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import Navbar from '../components/navbar';
 import RequestCard from '../components/RequestCard';
 import { useSearchParams, Link } from 'react-router-dom';
 
-// Demo data 
-const initialMyTasks = [
-  { id: 101, title: 'Landing Page Design', workerName: 'Alice Johnson', role: 'UI/UX Designer', status: 'pending', description: 'Design a clean landing page for product X.', workerId: 'u1' },
-  { id: 102, title: 'API Integration', workerName: 'Bob Smih', role: 'Backend Developer', status: 'accepted', description: 'Integrate payment API with the backend.', workerId: 'u2' },
-  { id: 103, title: 'SEO Audit', workerName: 'Chris Lee', role: 'SEO Specialist', status: 'rejected', description: 'Audit current site SEO and provide report.', workerId: 'u3' },
-  { id: 104, title: 'Bug Fix Sprint', workerName: 'Dana White', role: 'Fullstack Dev', status: 'pending', description: 'Fix high-priority bugs from the backlog.', workerId: 'u4' },
-];
-
 const Myrequests = () => {
   const [searchParams] = useSearchParams();
-  const [tasks, setTasks] = useState(initialMyTasks);
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const setStatus = (id, status) =>
-    setTasks(prev => prev.map(t => (t.id === id ? { ...t, status } : t)));
+  useEffect(() => {
+    fetchSentRequests();
+  }, []);
 
-  const handleAccept = (id) => setStatus(id, 'accepted');
-  const handleReject = (id) => setStatus(id, 'rejected');
-  const handlePending = (id) => setStatus(id, 'pending');
+  const fetchSentRequests = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        window.location.href = "/signin";
+        return;
+      }
+
+      const response = await fetch('http://localhost:5000/api/requests/sent/all', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.status === 401) {
+        localStorage.removeItem("token");
+        window.location.href = "/signin";
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch requests');
+      }
+
+      const data = await response.json();
+      setRequests(data || []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const statusFilter = (searchParams.get('status') || '').toLowerCase();
-  const visibleTasks = useMemo(() => {
+  const visibleRequests = useMemo(() => {
     return ['pending', 'accepted', 'rejected'].includes(statusFilter)
-      ? tasks.filter(t => t.status === statusFilter)
-      : tasks;
-  }, [tasks, statusFilter]);
+      ? requests.filter(r => r.status === statusFilter)
+      : requests;
+  }, [requests, statusFilter]);
 
   return (
-    <div className="bg-indigo-100 min-h-screen min-w-full p-2">
+    <div className="bg-indigo-100 min-h-screen min-w-full pt-24 px-4 p-2 ">
       <Navbar />
 
       <div className="max-w-6xl mx-auto mt-4 md:mt-6">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">My Requests</h1>
+          <h1 className=" mt-2 text-3xl  font-bold text-gray-700 max-w-7xl">My Requests</h1>
           <Link
             to="/requests"
             className="px-4 py-2 text-sm font-medium text-purple-700 bg-white border border-purple-500 rounded-md hover:bg-purple-50 transition-colors"
@@ -79,32 +103,35 @@ const Myrequests = () => {
           </Link>
         </div>
 
-        {visibleTasks.length > 0 ? (
+        {loading && <div className="text-center text-gray-500">Loading requests...</div>}
+        {error && <div className="text-center text-red-500">Error: {error}</div>}
+
+        {!loading && !error && visibleRequests.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleTasks.map(task => (
+            {visibleRequests.map(request => (
               <RequestCard
-                key={task.id}
-                username={task.workerName}
-                title={task.title}
-                role={task.role}
-                status={task.status}
-                description={task.description}
-                location={task.location}
-                date={task.date}
-                category={task.category}
-                onAccept={() => handleAccept(task.id)}
-                onReject={() => handleReject(task.id)}
-                onMarkPending={() => handlePending(task.id)}
-                userId={task.workerId}
+                key={request._id}
+                image={request.task?.picture || '/images/cardimg.png'}
+                username={`${request.task?.user_id?.firstName || ''} ${request.task?.user_id?.lastName || ''}`.trim() || 'Task Owner'}
+                title={request.task?.title || 'Task'}
+                role={request.task?.category || 'N/A'}
+                status={request.status || 'pending'}
+                description={request.task?.description || 'No description'}
+                location={request.task?.location || 'N/A'}
+                date={new Date(request.createdAt || request.task?.createdAt).toLocaleDateString()}
+                category={request.task?.category || 'General'}
+                userId={request.task?.user_id?._id || request.task?.user_id}
                 showActions={false}
               />
             ))}
           </div>
         ) : (
-          <div className="text-center bg-white p-8 rounded-lg shadow-md border border-gray-200">
-            <h2 className="text-xl font-semibold text-gray-700">No Requests</h2>
-            <p className="text-gray-500 mt-2">Try a different filter.</p>
-          </div>
+          !loading && !error && (
+            <div className="text-center bg-white p-8 rounded-lg shadow-md border border-gray-200">
+              <h2 className="text-xl font-semibold text-gray-700">No Requests</h2>
+              <p className="text-gray-500 mt-2">Try a different filter.</p>
+            </div>
+          )
         )}
       </div>
     </div>
