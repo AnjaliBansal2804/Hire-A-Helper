@@ -28,6 +28,40 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    profession: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    address: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    avatarUrl: {
+      type: String,
+      default: "",
+    },
+    intro: {
+      type: String,
+      default: "",
+    },
+    workExperience: {
+      type: [String],
+      default: [],
+    },
+    skills: {
+      type: [String],
+      default: [],
+    },
+    linkedin: {
+      type: String,
+      default: "",
+    },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );
