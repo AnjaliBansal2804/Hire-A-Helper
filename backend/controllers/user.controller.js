@@ -2,7 +2,6 @@ import bcrypt from "bcrypt";
 import User from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/email.js";
-import otpGenerator from "otp-generator";
 
 const pendingUsers = {};
 const passwordResetRequests = {};
@@ -126,6 +125,57 @@ export const loginUser = async (req, res) => {
         phoneNumber: user.phoneNumber,
       },
     });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const updateProfile = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const {
+      firstName,
+      lastName,
+      phoneNumber,
+      profession,
+      address,
+      intro,
+      workExperience,
+      skills,
+      linkedin,
+    } = req.body;
+
+    const update = {};
+    if (firstName !== undefined) update.firstName = firstName;
+    if (lastName !== undefined) update.lastName = lastName;
+    if (phoneNumber !== undefined) update.phoneNumber = phoneNumber;
+    if (profession !== undefined) update.profession = profession;
+    if (address !== undefined) update.address = address;
+    if (intro !== undefined) update.intro = intro;
+    if (workExperience !== undefined)
+      update.workExperience = Array.isArray(workExperience)
+        ? workExperience
+        : workExperience
+        ? workExperience.split(",").map((s) => s.trim())
+        : [];
+    if (skills !== undefined)
+      update.skills = Array.isArray(skills)
+        ? skills
+        : skills
+        ? skills.split(",").map((s) => s.trim())
+        : [];
+    if (linkedin !== undefined) update.linkedin = linkedin;
+
+    const updatedUser = await User.findByIdAndUpdate(userId, update, {
+      new: true,
+      select: "-password",
+    });
+
+    if (!updatedUser)
+      return res.status(404).json({ message: "User not found" });
+
+    res.status(200).json({ message: "Profile updated", user: updatedUser });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }

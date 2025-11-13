@@ -7,7 +7,7 @@ export const sendRequest = async (req, res) => {
   try {
     const { taskId } = req.params;
     const requesterId = req.user.id;
-    
+
     const task = await Task.findById(taskId);
     if (!task) return res.status(404).json({ message: "Task not found." });
     if (task.user_id.toString() === requesterId) {
@@ -29,11 +29,11 @@ export const sendRequest = async (req, res) => {
       task: taskId,
       requester: requesterId,
     });
-     await Notification.create({
-       user_id: task.user_id,
-       body: `New request received for your task "${task.title}".`,
-       status: 'Pending',
-     });
+    await Notification.create({
+      user_id: task.user_id,
+      body: `New request received for your task "${task.title}".`,
+      status: "Pending",
+    });
     res.status(201).json(newRequest);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -91,13 +91,38 @@ export const acceptRequest = async (req, res) => {
 
     await Notification.create({
       user_id: request.requester,
-      body: `Your request for task "${request.task.title}" has been accepted!`,
-      status: 'Accepted',
+      body: `Your request for task "${request.task.title}" was rejected.`,
+      status: "Rejected",
     });
 
-    res.json({ message: "Request accepted", request });
+    res.json({ message: "Request rejected", request });
   } catch (e) {
     res.status(500).json({ message: e.message });
+  }
+};
+
+export const getRequestStats = async (req, res) => {
+  try {
+    const userId = req.user && (req.user._id || req.user.id);
+    if (!userId) return res.status(401).json({ message: "Not authorized" });
+
+    const userTasks = await Task.find({ user_id: userId });
+    const taskIds = userTasks.map((t) => t._id);
+
+    const receivedRequests = await Request.countDocuments({
+      task: { $in: taskIds },
+    });
+
+    const sentRequests = await Request.countDocuments({
+      requester: userId,
+    });
+
+    res.status(200).json({
+      sentRequests,
+      receivedRequests,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
 
@@ -119,7 +144,7 @@ export const rejectRequest = async (req, res) => {
     await Notification.create({
       user_id: request.requester,
       body: `Your request for task "${request.task.title}" was rejected.`,
-      status: 'Rejected',
+      status: "Rejected",
     });
 
     res.json({ message: "Request rejected", request });
