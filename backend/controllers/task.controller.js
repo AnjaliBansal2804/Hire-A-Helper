@@ -1,10 +1,11 @@
 import Task from "../models/task.model.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import path from "path";
 
 export const createTask = async (req, res) => {
   try {
-    const { title, description, location, startTime, endTime, category } =
-      req.body;
+    const { title, description, location, category, company, companyDescription, mode, additionalDetails, startTime, endTime } = req.body;
+    const image = req.file ? `/uploads/${req.file.filename}` : null;
 
     if (!title || !description || !location || !startTime) {
       return res
@@ -12,34 +13,47 @@ export const createTask = async (req, res) => {
         .json({ message: "Please provide all required fields" });
     }
 
-    const pictureLocalPath = req.file?.path;
-    let pictureUrl = "";
+    let pictureUrl = '';
 
-    if (pictureLocalPath) {
-      const cloudinaryResponse = await uploadOnCloudinary(pictureLocalPath);
+    if (req.file) {
+      // Validate file type manually (double-check safety)
+      const allowed = /jpeg|jpg|png/;
+      const extname = allowed.test(path.extname(req.file.originalname).toLowerCase());
+      const mimetype = allowed.test(req.file.mimetype);
+
+      if (!extname || !mimetype) {
+        return res.status(400).json({ message: 'Only image files are allowed' });
+      }
+
+      const cloudinaryResponse = await uploadOnCloudinary(req.file.path);
       if (cloudinaryResponse) {
         pictureUrl = cloudinaryResponse.url;
       } else {
-        console.log("Failed to upload picture to Cloudinary.");
+        console.log('⚠️ Failed to upload picture to Cloudinary');
       }
     }
 
+    const userId = req.user && (req.user._id || req.user.id);
+
     const task = await Task.create({
+      user_id: req.user._id,
       title,
       description,
       location,
       start_time: startTime,
       end_time: endTime,
       category,
-      picture: pictureUrl,
-      user_id: req.user.id,
+      company,
+      companyDescription,
+      mode,
+      additionalDetails,
+      image: pictureUrl
     });
 
     res.status(201).json(task);
   } catch (error) {
-    res
-      .status(400)
-      .json({ message: "Could not create task", error: error.message });
+    console.error("createTask error:", error);
+    res.status(400).json({ message: 'Could not create task', error: error.message ,stack: error.stack});
   }
 };
 
@@ -61,6 +75,9 @@ export const getMyTasks = async (req, res) => {
       .lean();
 
     const total = await Task.countDocuments(filter);
+    tasks.forEach(t => {
+        if (t.picture && !t.image) t.image = t.picture;
+      });
 
     return res.status(200).json({
       message: "Tasks fetched successfully",
@@ -101,6 +118,9 @@ export const getFeedTasks = async (req, res) => {
       .lean();
 
     const total = await Task.countDocuments(filter);
+    tasks.forEach(t => {
+       if (t.picture && !t.image) t.image = t.picture;
+      });
 
     res.status(200).json({
       message: "Feed tasks fetched successfully",
@@ -177,3 +197,4 @@ export const getUserStats = async (req, res) => {
       .json({ message: "Error fetching stats", error: err.message });
   }
 };
+

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Navbar from '../components/navbar';
-import FeedCard from '../components/Feedcard';
+import FeedCard from '../components/FeedCard';
 
 export default function MyFeed() {
   const [feed, setFeed] = useState([]);
@@ -19,7 +19,7 @@ export default function MyFeed() {
 
         const feedResponse = await fetch('http://localhost:5000/api/feed', {
           headers: {
-            'Authorization': `Bearer ${token}`,
+            'Authorization': `Bearer ${localStorage.getItem("token")}`,
           },
         });
 
@@ -124,7 +124,7 @@ export default function MyFeed() {
           feed.map((post) => (
             <FeedCard
               key={post._id}
-              image={post.picture || '/images/cardimage2.png'}
+              image={post.image || '/images/cardimage2.png'}
               avatar={post.user_id?.avatarUrl || '/images/default-avatar.png'} 
               username={`${post.user_id?.firstName || ''} ${post.user_id?.lastName || ''}`.trim() || 'Unknown User'}
               title={post.title}

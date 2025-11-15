@@ -1,5 +1,6 @@
 import React from 'react'
 
+const BASE_URL = "http://localhost:5000";
 
 const MyTaskCard = ({
     id,
@@ -15,7 +16,7 @@ const MyTaskCard = ({
 }) => {
   return (
     <div className='bg-white min-h-[250px] flex flex-col md:flex-row shadow-2xl overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-2  border-zinc-400 ' >
-      <img src={image} alt={title} className="object-cover h-full md:w-72 " />
+      <img src={image ? `${BASE_URL}${image}` : "/default.jpg"} alt={title} className="object-cover h-full md:w-72 " />
       <div className= "p-6 flex-1 flex flex-col "> 
         
          <div className="flex flex-row justify-items-start items-center mt-2 mb-1 gap-3 ">

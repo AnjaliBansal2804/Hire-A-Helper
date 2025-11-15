@@ -1,5 +1,7 @@
 import React from 'react'
 
+const BASE_URL = "http://localhost:5000";
+
 const FeedCard = ({
     image,
     avatar,
@@ -18,7 +20,7 @@ const FeedCard = ({
     <div className='bg-white shadow-md rounded-lg overflow-hidden transition-transform hover:scale-105 m-2 flex flex-col'>
       
       {/* Task Image */}
-      <img src={image} alt={title} className="object-cover h-40 w-full" />
+      <img src={image ? `${BASE_URL}${image}` : "/default.jpg"} alt={title} className="object-cover h-40 w-full" />
 
       <div className="p-3 flex flex-col flex-1">
 

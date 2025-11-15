@@ -12,7 +12,7 @@ import {
 import { upload } from "../middleware/multer.middleware.js";
 const router = express.Router();
 
-router.post("/addtask", protect, upload.single("picture"), createTask);
+router.post("/addtask", protect, upload.single("image"), createTask);
 router.get("/my", protect, getMyTasks);
 router.get("/stats", protect, getUserStats);
 router.get("/feed", protect, getFeedTasks);
