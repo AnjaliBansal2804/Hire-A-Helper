@@ -50,6 +50,26 @@ export const getReceivedRequests = async (req, res) => {
       })
       .populate("requester", "-password");
     const filtered = requests.filter((r) => r.task !== null);
+    
+    // Normalize picture/image fields for frontend
+    filtered.forEach(req => {
+      if (req.task) {
+        // Use picture if available and not empty, otherwise use image
+        const validPicture = req.task.picture && typeof req.task.picture === 'string' && req.task.picture.trim() !== '';
+        const validImage = req.task.image && typeof req.task.image === 'string' && req.task.image.trim() !== '';
+        
+        if (validPicture) {
+          // Picture is valid, ensure image is also set for consistency
+          if (!validImage) {
+            req.task.image = req.task.picture;
+          }
+        } else if (validImage) {
+          // Image is valid but picture is not, copy image to picture
+          req.task.picture = req.task.image;
+        }
+      }
+    });
+    
     res.json(filtered);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -68,6 +88,26 @@ export const getSentRequests = async (req, res) => {
         },
       })
       .populate("requester", "-password");
+    
+    // Normalize picture/image fields for frontend
+    requests.forEach(req => {
+      if (req.task) {
+        // Use picture if available and not empty, otherwise use image
+        const validPicture = req.task.picture && typeof req.task.picture === 'string' && req.task.picture.trim() !== '';
+        const validImage = req.task.image && typeof req.task.image === 'string' && req.task.image.trim() !== '';
+        
+        if (validPicture) {
+          // Picture is valid, ensure image is also set for consistency
+          if (!validImage) {
+            req.task.image = req.task.picture;
+          }
+        } else if (validImage) {
+          // Image is valid but picture is not, copy image to picture
+          req.task.picture = req.task.image;
+        }
+      }
+    });
+    
     res.json(requests);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -89,13 +129,22 @@ export const acceptRequest = async (req, res) => {
     request.status = "accepted";
     await request.save();
 
+    // Update task status to "in-progress" when request is accepted
+    if (request.task.status === "open") {
+      request.task.status = "in-progress";
+      await request.task.save();
+    }
+
     await Notification.create({
       user_id: request.requester,
-      body: `Your request for task "${request.task.title}" was rejected.`,
-      status: "Rejected",
+      body: `Your request for task "${request.task.title}" was accepted.`,
+      status: "Accepted",
     });
 
-    res.json({ message: "Request rejected", request });
+    // Populate the task again to get the updated status
+    await request.populate("task");
+    
+    res.json({ message: "Request accepted", request });
   } catch (e) {
     res.status(500).json({ message: e.message });
   }

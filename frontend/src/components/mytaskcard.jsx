@@ -2,6 +2,20 @@ import React from 'react'
 
 const BASE_URL = "http://localhost:5000";
 
+const isAbsoluteAsset = (src = "") =>
+  src.startsWith("http") ||
+  src.startsWith("https") ||
+  src.startsWith("data:") ||
+  src.startsWith("blob:");
+
+const isFrontendAsset = (src = "") => src.startsWith("/images/");
+
+const resolveImageSrc = (src, fallback) => {
+  if (!src) return fallback;
+  if (isAbsoluteAsset(src) || isFrontendAsset(src)) return src;
+  return `${BASE_URL}${src}`;
+};
+
 const MyTaskCard = ({
     id,
     image,
@@ -16,13 +30,24 @@ const MyTaskCard = ({
 }) => {
   return (
     <div className='bg-white min-h-[250px] flex flex-col md:flex-row shadow-2xl overflow-hidden rounded-md m-2 transition-transform hover:scale-105 border-r-2  border-zinc-400 ' >
-      <img src={image ? `${BASE_URL}${image}` : "/default.jpg"} alt={title} className="object-cover h-full md:w-72 " />
+      <img
+        src={resolveImageSrc(image, "/images/cardimage3.png")}
+        alt={title}
+        className="object-cover h-full w-[55%]"
+      />
+
       <div className= "p-6 flex-1 flex flex-col "> 
         
          <div className="flex flex-row justify-items-start items-center mt-2 mb-1 gap-3 ">
             <span className= "px-2 py-1 text-xs rounded-md 0 text-orange-600 bg-orange-100">{category} </span>
-           <span className={`px-2 py-1 text-xs  rounded-md ${status==="Active" ? "bg-green-200 text-green-700" : "bg-blue-200 text-blue-900"}`} >
-              {status} </span>
+           <span className={`px-2 py-1 text-xs rounded-md font-semibold ${
+             status === "open" ? "bg-green-100 text-green-700" : 
+             status === "in-progress" ? "bg-yellow-100 text-yellow-700" : 
+             status === "completed" ? "bg-blue-100 text-blue-700" : 
+             status === "cancelled" ? "bg-red-100 text-red-700" : 
+             "bg-gray-100 text-gray-700"
+           }`} >
+              {status || "open"} </span>
          </div>
 
          <div className='text-indigo-950 font-bold text-2xl mt-4'>{title}</div>

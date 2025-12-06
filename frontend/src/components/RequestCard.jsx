@@ -28,7 +28,11 @@ export default function RequestCard(props) {
   ];
 
   const chosenImage = useMemo(() => {
-    if (image) return image;
+    // Check if image is provided and not empty string
+    if (image && typeof image === 'string' && image.trim() !== '') {
+      return image;
+    }
+    // Fallback to default image selection based on username and title
     const key = `${username || ''}-${title || ''}`;
     let sum = 0;
     for (let i = 0; i < key.length; i++) sum = (sum * 31 + key.charCodeAt(i)) | 0;

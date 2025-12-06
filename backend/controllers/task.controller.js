@@ -47,6 +47,7 @@ export const createTask = async (req, res) => {
       companyDescription,
       mode,
       additionalDetails,
+      picture: pictureUrl,
       image: pictureUrl
     });
 

@@ -2,6 +2,20 @@ import React from 'react'
 
 const BASE_URL = "http://localhost:5000";
 
+const isAbsoluteAsset = (src = "") =>
+  src.startsWith("http") ||
+  src.startsWith("https") ||
+  src.startsWith("data:") ||
+  src.startsWith("blob:");
+
+const isFrontendAsset = (src = "") => src.startsWith("/images/");
+
+const resolveImageSrc = (src, fallback) => {
+  if (!src) return fallback;
+  if (isAbsoluteAsset(src) || isFrontendAsset(src)) return src;
+  return `${BASE_URL}${src}`;
+};
+
 const FeedCard = ({
     image,
     avatar,
@@ -20,7 +34,12 @@ const FeedCard = ({
     <div className='bg-white shadow-md rounded-lg overflow-hidden transition-transform hover:scale-105 m-2 flex flex-col'>
       
       {/* Task Image */}
-      <img src={image ? `${BASE_URL}${image}` : "/default.jpg"} alt={title} className="object-cover h-40 w-full" />
+      <img
+        src={resolveImageSrc(image, "/images/cardimage2.png")}
+        alt={title}
+        className="object-cover h-40 w-full"
+      />
+
 
       <div className="p-3 flex flex-col flex-1">
 
@@ -29,11 +48,7 @@ const FeedCard = ({
 
         {/* User Info */}
         <div className="flex items-center mt-2 mb-2">
-          <img 
-            src={avatar} 
-            alt={username} 
-            className="w-10 h-10 rounded-full object-cover border-2 border-indigo-200 mr-3"
-          />
+          
           <div className="flex flex-col">
             <span className="font-semibold text-gray-800">{username}</span>
             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full flex items-center">

@@ -108,22 +108,29 @@ const Myrequests = () => {
 
         {!loading && !error && visibleRequests.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleRequests.map(request => (
-              <RequestCard
-                key={request._id}
-                image={request.task?.picture || '/images/cardimg.png'}
-                username={`${request.task?.user_id?.firstName || ''} ${request.task?.user_id?.lastName || ''}`.trim() || 'Task Owner'}
-                title={request.task?.title || 'Task'}
-                role={request.task?.category || 'N/A'}
-                status={request.status || 'pending'}
-                description={request.task?.description || 'No description'}
-                location={request.task?.location || 'N/A'}
-                date={new Date(request.createdAt || request.task?.createdAt).toLocaleDateString()}
-                category={request.task?.category || 'General'}
-                userId={request.task?.user_id?._id || request.task?.user_id}
-                showActions={false}
-              />
-            ))}
+            {visibleRequests.map(request => {
+              // Get image from picture or image field, handle empty strings
+              const taskImage = (request.task?.picture && request.task.picture.trim()) 
+                || (request.task?.image && request.task.image.trim()) 
+                || null;
+              
+              return (
+                <RequestCard
+                  key={request._id}
+                  image={taskImage}
+                  username={`${request.task?.user_id?.firstName || ''} ${request.task?.user_id?.lastName || ''}`.trim() || 'Task Owner'}
+                  title={request.task?.title || 'Task'}
+                  role={request.task?.category || 'N/A'}
+                  status={request.status || 'pending'}
+                  description={request.task?.description || 'No description'}
+                  location={request.task?.location || 'N/A'}
+                  date={new Date(request.createdAt || request.task?.createdAt).toLocaleDateString()}
+                  category={request.task?.category || 'General'}
+                  userId={request.task?.user_id?._id || request.task?.user_id}
+                  showActions={false}
+                />
+              );
+            })}
           </div>
         ) : (
           !loading && !error && (

@@ -36,8 +36,27 @@ const taskSchema = new mongoose.Schema({
         type: String, 
         trim: true
     },
+    company: {
+        type: String,
+        trim: true
+    },
+    companyDescription: {
+        type: String,
+        trim: true
+    },
+    mode: {
+        type: String,
+        trim: true
+    },
+    additionalDetails: {
+        type: String,
+        trim: true
+    },
     picture: {
         type: String 
+    },
+    image: {
+        type: String
     }
 }, {
     timestamps: true

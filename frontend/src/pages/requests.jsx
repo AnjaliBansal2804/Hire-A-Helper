@@ -79,9 +79,18 @@ export default function UserRequestsPage() {
         throw new Error(data.message || 'Failed to accept request');
       }
 
-      setRequests(prev => prev.map(r => 
-        r._id === requestId ? { ...r, status: 'accepted' } : r
-      ));
+      // Update request status and task status in local state
+      setRequests(prev => prev.map(r => {
+        if (r._id === requestId) {
+          const updatedRequest = { ...r, status: 'accepted' };
+          // Update task status if it's included in the response
+          if (data.request?.task) {
+            updatedRequest.task = { ...r.task, ...data.request.task };
+          }
+          return updatedRequest;
+        }
+        return r;
+      }));
 
       const requesterName = requests.find(r => r._id === requestId)?.requester?.firstName || 'Request';
       showToast(`Accepted: ${requesterName}`, 'success');
@@ -193,24 +202,31 @@ export default function UserRequestsPage() {
         
         {!loading && !error && visibleRequests.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleRequests.map((req) => (
-              <RequestCard
-                key={req._id}
-                image={req.task?.picture || '/images/cardimg.png'}
-                username={`${req.requester?.firstName || ''} ${req.requester?.lastName || ''}`.trim() || 'Unknown User'}
-                title={req.task?.title || 'Task'}
-                role={req.task?.category || 'N/A'}
-                status={req.status || 'pending'}
-                description={req.task?.description || 'No description'}
-                location={req.task?.location || 'N/A'}
-                date={new Date(req.createdAt || req.task?.createdAt).toLocaleDateString()}
-                category={req.task?.category || 'General'}
-                onAccept={() => handleAccept(req._id)}
-                onReject={() => handleReject(req._id)}
-                onMarkPending={() => handlePending(req._id)}
-                userId={req.requester?._id || req.requester}
-              />
-            ))}
+            {visibleRequests.map((req) => {
+              // Get image from picture or image field, handle empty strings
+              const taskImage = (req.task?.picture && req.task.picture.trim()) 
+                || (req.task?.image && req.task.image.trim()) 
+                || null;
+              
+              return (
+                <RequestCard
+                  key={req._id}
+                  image={taskImage}
+                  username={`${req.requester?.firstName || ''} ${req.requester?.lastName || ''}`.trim() || 'Unknown User'}
+                  title={req.task?.title || 'Task'}
+                  role={req.task?.category || 'N/A'}
+                  status={req.status || 'pending'}
+                  description={req.task?.description || 'No description'}
+                  location={req.task?.location || 'N/A'}
+                  date={new Date(req.createdAt || req.task?.createdAt).toLocaleDateString()}
+                  category={req.task?.category || 'General'}
+                  onAccept={() => handleAccept(req._id)}
+                  onReject={() => handleReject(req._id)}
+                  onMarkPending={() => handlePending(req._id)}
+                  userId={req.requester?._id || req.requester}
+                />
+              );
+            })}
           </div>
         ) : (
           !loading && !error && (

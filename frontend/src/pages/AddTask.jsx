@@ -82,7 +82,7 @@ export default function AddTask() {
     }
 
     if (taskData.image) {
-      formData.append('picture', taskData.image);
+      formData.append('image', taskData.image);
     }
 
     console.log('Sending form data:');
@@ -482,7 +482,7 @@ export default function AddTask() {
     }
 
     if (taskData.image) {
-      formData.append('picture', taskData.image);
+      formData.append('image', taskData.image);
     }
 
     console.log('Sending form data:');
